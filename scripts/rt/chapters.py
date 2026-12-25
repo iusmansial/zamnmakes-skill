@@ -76,5 +76,8 @@ def assemble(args):
         mix.replace(out/'mix.wav')
     stats=check(movie,count,1920,bool(rows),True)
     stats.update(sha256=checksum(movie),chapters=chapters,subtitles=len(rows))
+    if getattr(args,'compact',False):
+        from .pipeline import export_compact
+        stats['compact']=export_compact(movie,out/'compact.mp4',max_mb=getattr(args,'max_mb',8.0))
     (out/'verify.json').write_text(json.dumps(stats,indent=2))
     print(json.dumps(stats,indent=2))
