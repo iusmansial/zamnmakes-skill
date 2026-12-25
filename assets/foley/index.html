@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Thread • Sound library</title>
+<style>
+@font-face{font-family:Manrope;src:url(../Manrope.ttf)}*{box-sizing:border-box}
+:root{--red:#ed3222;--paper:#f3e6ca;--ink:#151414;--line:#15141440}
+body{font:16px Manrope,Arial,sans-serif;background:var(--paper);color:var(--ink);margin:0}
+main{max-width:1160px;margin:auto;padding:0 4vw 80px}
+a,button{color:inherit;font:inherit;cursor:pointer}button{border:0;padding:0;background:none}
+a:hover,button:hover{text-decoration:underline}a{font-weight:680}button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header,nav,footer,.meta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:2px solid;margin-top:28px;padding-bottom:12px}
+small,code,.dur,.num,header,nav,footer{font:13px/1.4 ui-monospace,monospace}
+header,nav,footer{letter-spacing:.045em;text-transform:uppercase}
+header strong{font:bold 18px Manrope;letter-spacing:-.02em}
+header strong:before{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red);margin-right:8px}
+section{position:relative;isolation:isolate;overflow:hidden;padding:4.5vw 0 3vw}
+section:before,section:after{content:'';position:absolute;z-index:-1}
+section:before{background:var(--red);border-radius:50%;right:5%;top:6%;height:92%;aspect-ratio:1}
+section:after{background:url(../plates/torch.png) no-repeat right center/contain;right:0;top:0;width:45%;height:100%}
+h1{font-size:clamp(48px,7.2vw,94px);margin:0;letter-spacing:-.075em;font-weight:840;line-height:1.02}
+p{line-height:1.55;max-width:53%;margin:18px 0 0}nav{justify-content:start;gap:7px;border-bottom:2px solid;padding:26px 0 14px}
+nav button{font:inherit;text-transform:inherit;padding:5px 9px}
+nav [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+article{border-bottom:1px solid var(--line);padding:19px 0}
+.row{display:grid;grid-template-columns:24px 44px minmax(150px,20%) 1fr 75px 64px;gap:14px;align-items:center}
+.name{font-weight:800;letter-spacing:-.025em}.name small{display:block;letter-spacing:0;margin-top:3px;opacity:.7}
+.listen{background:var(--ink);color:var(--paper);border-radius:50%;height:42px;width:42px;font-size:18px;display:grid;place-items:center}
+.playing .listen,.listen:hover{background:var(--red);text-decoration:none}.wave{position:relative;cursor:pointer}
+svg{display:block;width:100%;height:44px}.progress{position:absolute;top:0;height:100%;width:2px;background:var(--red);display:none}
+.playing .progress{display:block}.dur{text-align:right}.row a{justify-self:end;font-size:14px}
+details{margin:10px 0 0 96px;font-size:13px}summary{cursor:pointer;width:fit-content;font-weight:650}
+code{display:block;overflow-wrap:anywhere;background:var(--ink);color:var(--paper);padding:10px;margin:10px 0}
+footer{margin-top:34px}#note{font-size:14px}
+@media(max-width:690px){section{padding:25px 0}section:after,section:before,.num{display:none}p{max-width:none}
+.row{grid-template-columns:42px 1fr 55px 56px;gap:12px}.wave{grid-row:2;grid-column:2/-1}svg{height:35px}
+details{margin-left:54px}nav{padding-top:0}header span{font-size:11px}}
+</style></head>
+<body><main><header><strong>Red Thread</strong><span>02 + 04 &nbsp; / &nbsp; Listening room</span></header>
+<section><h1>Sound library</h1><p>Hear the full take. Open a cue to see how it fits the cut, then copy it into your own <b>mix.json</b> and change <b>at</b> to match your scene.</p></section>
+<nav aria-label="Filter takes"></nav><div id="note" role="status"></div><div id="bank"></div>
+<footer><span>48 kHz &nbsp; / &nbsp; WAV</span><a href="../../references/the-reply.mp4">Watch The Reply ↗</a><a href="../cut.html">Cutout table ↗</a></footer></main>
+<script src="catalog.js"></script><script>
+const bank=document.getElementById('bank'),nav=document.querySelector('nav'), player=new Audio();
+let active=null;
+function stop(){
+ player.pause();
+ if(active){active.classList.remove('playing');active.querySelector('.listen').textContent='▶'}
+ active=null
+}
+player.onended=stop;
+player.ontimeupdate=()=>{if(active&&player.duration)active.querySelector('.progress').style.left=100*player.currentTime/player.duration+'%'};
+function listen(row,url,pct=null){
+ if(row===active&&pct===null){stop();return}
+ if(row!==active){stop();player.src=url;active=row;row.classList.add('playing');row.querySelector('.listen').textContent='Ⅱ'}
+ if(pct!==null)player.currentTime=pct*Number(row.dataset.length);
+ player.play().catch(e=>{if(e.name!=='AbortError'){stop();document.getElementById('note').textContent='Open this page inside the complete extracted folder to hear the WAV files.'}})
+}
+for(const [i,o] of LIB.entries()){
+ const row=document.createElement('article'),url=encodeURIComponent(o.key)+'.wav';
+ row.dataset.group=o.group;row.dataset.length=o.seconds;
+ const bars=o.bars.map((v,j)=>'<rect x="'+(j*3)+'" y="'+(22-v)+'" width="2.1" height="'+(v*2)+'"/>').join('');
+ const pos=(o.cue.sync??o.cue.trim?.[0]??0)/o.seconds*(o.bars.length*3);
+ row.innerHTML='<div class="row"><span class="num">'+String(i+1).padStart(2,'0')+'</span><button class="listen" aria-label="Play or stop">▶</button><div class="name"><span></span><small></small></div><div class="wave" title="Click to seek. Red marks the sync point."><svg viewBox="0 0 '+o.bars.length*3+' 44" preserveAspectRatio="none">'+bars+'<rect fill="#ed3222" x="'+pos+'" y="0" width="2.5" height="44"/></svg><div class="progress"></div></div><span class="dur">'+o.seconds.toFixed(2)+' s</span><a download href="'+url+'">WAV ↓</a></div><details><summary>Mix cue</summary><code></code><button>Copy cue</button></details>';
+ row.querySelector('.name span').textContent=o.title;row.querySelector('small').textContent=o.key+'.wav';
+ row.querySelector('code').textContent=JSON.stringify(o.cue);
+ row.querySelector('.listen').setAttribute('aria-label','Play or stop '+o.title);
+ row.querySelector('.listen').onclick=()=>listen(row,url);
+ row.querySelector('.wave').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();listen(row,url,(e.clientX-r.left)/r.width)};
+ row.querySelector('details button').onclick=async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(JSON.stringify(o.cue));b.textContent='Copied'}
+  catch{window.getSelection().selectAllChildren(row.querySelector('code'));b.textContent='Selected • copy with your keyboard'}
+ };
+ bank.append(row)
+}
+for(const group of new Set(['All',...LIB.map(o=>o.group)])){
+ const b=document.createElement('button');b.textContent=group+' '+LIB.filter(o=>group==='All'||o.group===group).length;
+ b.onclick=()=>{stop();for(const el of nav.children)el.setAttribute('aria-pressed',String(el===b));for(const el of bank.children)el.hidden=group!=='All'&&el.dataset.group!==group};
+ nav.append(b)
+}
+nav.firstChild.click()
+</script></body></html>

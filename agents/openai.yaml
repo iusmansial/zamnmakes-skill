@@ -1,0 +1,4 @@
+interface:
+  display_name: "Red Thread"
+  short_description: "Direct and render paper-cut documentary films"
+  default_prompt: "Use $red-thread to make a cinematic cutout story with synchronized sound."

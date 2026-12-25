@@ -1,0 +1,140 @@
+{
+  "title": "The Reply • Original fictional film • Edition 2",
+  "art_tool": "OpenAI built-in image generation. Original transparent cutouts. Geometric effects and type are drawn locally.",
+  "preserved_art": [
+    {
+      "name": "witness",
+      "transparent": true,
+      "reference": [],
+      "prompt": "One single isolated hand-cut collage cutout on FULLY TRANSPARENT background. A realistic silver gelatin street photograph of a solitary young adult male in a slightly oversized black trench coat, dark messy windswept hair, full body from boots to head, seen from behind and slight right profile, poised with a small unlit classic flashlight in his RIGHT hand extended out right and slightly up as if signalling a distant rooftop, left hand in coat pocket. The flashlight clearly extends past his fist and points toward upper right. Strong recognizable heroic triangular silhouette, windswept coat. Analog photo with hand printed very high contrast black ink on ivory paper, large visible dot halftone, delicate narrow uneven worn off-white hand-cut border following the exact outline, tangible torn edge fibers. Cinematic midcentury investigative editorial design. Stark blacks and creamy off whites only. Fill portrait canvas with whole figure, slight margins, fully visible feet. No floor, no dropped shadow, no environment, no text, no labels, no beam."
+    },
+    {
+      "name": "tower",
+      "transparent": true,
+      "reference": [],
+      "prompt": "A single tall block of dark apartments, an isolated cutout from an old black-and-white silver gelatin architectural photograph. 1970s brutalist slab highrise tenement, isolated full height, low angle from one corner below, strong perspective, heavily foreshortened, near-black ink silhouette with many black windows and thin tonal paper details on facade, precise roof aerials on top. Only ONE very distinct flat vermilion RED RECTANGULAR WINDOW high on the left facing wall. All the rest are pitch dark black or dark charcoal. Coarse photocopied dot halftone, slightly ripped cream paper edges following its silhouette. Graphic midcentury editorial photographic cut paper collage. One whole solid singular building and nothing else, straight base, base reaches bottom. Isolated on FULLY TRANSPARENT background, portrait, no sky or street, no drop shadow, no printed text, no graphic marks, absolutely no other buildings, no people or signage, no rays, no circles, no lines."
+    },
+    {
+      "name": "eye",
+      "transparent": true,
+      "reference": [],
+      "prompt": "One single wide irregularly ripped strip of an old black and white photograph on transparent background. An extreme close up of one striking photorealistic watchful human eye looking sharply to the right, eyelashes and surrounding skin with the black pupil in center. The entire wide strip is filled with this giant eye and skin. Powerful noir contrast. Oversized ink dot halftone, roughened 1960s photographic newsprint print texture with worn cream paper fibers, intentionally rough torn edges that follow an asymmetrical diagonal on the right. Tactile analog investigative collage. Horizontally wide canvas, landscape aspect. Whole strip isolated as one cutout with transparent space around the perimeter. Black and warm paper white only. Absolutely no red, no background scenery, no type, no other objects."
+    },
+    {
+      "name": "memory",
+      "transparent": true,
+      "reference": [],
+      "prompt": "One single wide rectangular vintage black and white family photograph, directly facing camera, with a thin uneven warm off-white paper border and slightly creased corners. It is horizontally oriented, fills the frame with no background visible, floating on transparency. Inside this authentic candid snapshot are two smiling, dark-haired brothers, about eight and twelve years old, wearing ordinary striped tee shirts, together on a summer apartment roof. One older brother has an arm around his younger brother's shoulder and the younger is holding a vintage cylindrical flashlight with a large round reflector prominently visible pointing toward camera, no beam. Chest-up, close to the lens, dark tousled hair, spontaneous toothy laughter, sunlight on faces, distant apartment rooftops. Plausible grainy analog 1970s silver gelatin b&w vernacular camera print in high contrast ink and ivory, coarse halftone dots printed on top. Broad bold blacks, off-white highlights and tactile details. Emotional natural moment. No words numbers branding graphics or handwriting. Landscape 3:2 composition, straight-on photo. Transparent background around the one complete paper photo."
+    }
+  ],
+  "new_art": [
+    {
+      "name": "torch",
+      "prompt": "Original photographic paper cutout for an investigative film. Tactile high contrast lithograph like an old silver-gelatin street photograph reproduced on coarse monochrome halftone newsprint and cut by hand. Realistic, premium analog editorial. True black ink shadows with dense crisp dot patterns and warm creamy paper highlights. No other colors. Very narrow rough ivory paper border around the silhouette, no drop shadow. One isolated layer on TRANSPARENT BACKGROUND with real alpha. No logos, no numbers, absolutely no writing, no decorative additions. Macro product hero close-up of a man's right hand in side view gripping a moderately large classic vintage cylindrical metal flashlight. It points to the RIGHT, slightly upward, with its beautiful chrome reflector and circular front glass completely visible in THREE QUARTER view, looking partly toward the viewer. Broad silver knurled barrel with an elegant slide switch and his thumb resting at the switch, anatomically accurate grip. Unlit, absolutely NO beam or glow. The wrist in a dark trench coat sleeve enters from bottom left and is cropped only on the left, the torch lens dominates right third. Landscape 16:9 wide image, occupy full frame. Just the hand, wrist and flashlight."
+    },
+    {
+      "name": "roofs",
+      "prompt": "Original photographic paper cutout for an investigative film. Tactile high contrast lithograph like an old silver-gelatin street photograph reproduced on coarse monochrome halftone newsprint and cut by hand. Realistic, premium analog editorial. True black ink shadows with dense crisp dot patterns and warm creamy paper highlights. No other colors. Very narrow rough ivory paper border around the silhouette, no drop shadow. One isolated layer on TRANSPARENT BACKGROUND with real alpha. No logos, no numbers, absolutely no writing, no decorative additions. Extra wide 2.6:1 panoramic horizontal photographic cutout of the uppermost band of a real dense midcentury city skyline. We are high above flat roofs looking across many distant buildings, water towers, apartment blocks, telephone wires, chimneys, cornices and a few fine aerials. Flat elevation long lens. A mix of 6 to 15 storey residential buildings, with two elegant old skyscrapers, a tall water tank left, a spire right. A dynamic staggered dark silhouette with detailed screen-printed shadows and unlit facades. Much black ink. Buildings extend continuously across the entire frame from the extreme left to the extreme right, cropped at both sides and bottom. The city band fills the bottom 80 percent of this panoramic canvas. Sky and all negative spaces above the roofline must be fully transparent. No sky at all. No ground, no people, no cars."
+    },
+    {
+      "name": "pole",
+      "prompt": "Original photographic paper cutout for an investigative film. Tactile high contrast lithograph like an old silver-gelatin street photograph reproduced on coarse monochrome halftone newsprint and cut by hand. Realistic, premium analog editorial. True black ink shadows with dense crisp dot patterns and warm creamy paper highlights. No other colors. Very narrow rough ivory paper border around the silhouette, no drop shadow. One isolated layer on TRANSPARENT BACKGROUND with real alpha. No logos, no numbers, absolutely no writing, no decorative additions. Narrow tall portrait. One single silhouetted big black vintage wooden electrical utility pole extending right to the bottom of the image, topped with two wooden horizontal cross arms, porcelain insulators, metal clamps and one cylindrical transformer. Inky, dark intricate realistic silhouette with slight glints of paper. Entire crossbars and top of pole fully visible. No external long cables extending off the pole, only a few short lines hanging from transformer. Completely isolated, NO backgrounds, no people, no other objects."
+    },
+    {
+      "name": "room",
+      "prompt": "Original photographic paper cutout for an investigative film. Tactile high contrast lithograph like an old silver-gelatin street photograph reproduced on coarse monochrome halftone newsprint and cut by hand. Realistic, premium analog editorial. True black ink shadows with dense crisp dot patterns and warm creamy paper highlights. No other colors. Very narrow rough ivory paper border around the silhouette, no drop shadow. One isolated layer on TRANSPARENT BACKGROUND with real alpha. No logos, no numbers, absolutely no writing, no decorative additions. Tightly cropped square frame of one big dark apartment window seen straight-on, through a rough chipped concrete exterior. It has an open casement, vintage vertical mullions along the sides and fluttering sheer curtains. Silhouetted against the cream ivory backlight inside the window stands one adult man with short dark hair, visible only head and upper torso in near-total silhouette. He's facing directly out of the window towards us and holding up a small flashlight right by his face at eye level, the circular silver lens pointed toward us is unlit, with a white glint. Pensive mystery. The composition reads instantly, powerful clear shapes. The borders of the window fill the whole frame and leave a very narrow margin of the outer wall on all sides. Like a photo torn from a magazine. No lamp or other people, no glow or light beams. Only one window."
+    }
+  ],
+  "audio_tool": "Sound by OpenAI. Original Foley and instrumental score. Durations refer to the requested takes. See assets/mix.json for the edit.",
+  "preserved_sounds": [
+    {
+      "file": "01.wav",
+      "duration": 4.2,
+      "description": "Close rain tapping a hollow metal rooftop gutter, soft stereo drizzle backdrop, two clear ringing drops punctuate the rain, gentle fade."
+    },
+    {
+      "file": "02.wav",
+      "duration": 2.4,
+      "description": "A thick sheet of dry paper sweeps over a wooden desk then a wax pencil draws a single fast crunchy circle. Crisp and intimate."
+    },
+    {
+      "file": "03.wav",
+      "duration": 2.5,
+      "description": "Soft felt sliding over a small wooden table, followed by two gentle wooden peg clicks, warm and rounded with a short woody resonance."
+    },
+    {
+      "file": "04.wav",
+      "duration": 2,
+      "description": "One solid vintage electrical relay slams shut, a tight physical clack with a restrained low bass thump, resonant air and natural decay into silence."
+    },
+    {
+      "file": "06.wav",
+      "duration": 2.5,
+      "description": "A miniature mechanical brass drawer slides out on fine gears, quiet precise ratchet clicks then a single satisfying latch locking home, dry close detail."
+    },
+    {
+      "file": "07.wav",
+      "duration": 3.7,
+      "description": "An engraving needle scrapes once across metal then one delicate high brass bell ping blooms, one shimmering clean sustained resonant decay."
+    },
+    {
+      "file": "08.wav",
+      "duration": 4.2,
+      "description": "Close quiet room tone, faint muffled patter of rain outside, a single slow squeaky finger swipe on wet glass, fading to the hush of the room."
+    },
+    {
+      "file": "boom.wav",
+      "duration": 2.3,
+      "description": "One striking cinematic impact for the moment a whole city loses power. A weighty electrical contactor hits with a dramatic deep low boom and a satisfying gritty short bass tail decaying to silence. Clean crisp attack, not distorted."
+    },
+    {
+      "file": "swish.wav",
+      "duration": 1.3,
+      "description": "One sharply directional, tactile and very fast paper swish. Thick card whipping across a microphone, rushing air sharply snaps into a papery slap. Tight and very close, clean isolated sound."
+    },
+    {
+      "file": "thread.wav",
+      "duration": 2.3,
+      "description": "A taut string whipped across a tabletop with a fast rising airy whoosh and then a tight twanging pluck that dies away. One unique synchronized cinematic transition sound effect, very close and clear."
+    }
+  ],
+  "new_sounds": [
+    {
+      "file": "city.wav",
+      "duration": 10,
+      "description": "An immersive continuous stereo exterior field recording high on an old city rooftop at midnight. Layered low constant distant road rumble, a single very distant car horn early and airy wind breathing through rooftop metal wires. Clearly audible yet mellow. Natural live acoustics. No music, no speech or voices."
+    },
+    {
+      "file": "power.wav",
+      "duration": 4.4,
+      "description": "A humming vintage electrical transformer shuts down suddenly. Start with a rich electric mains buzz for 1.6 seconds, then abrupt solid clunk with a deep descending motor spin-down, air sucking away, distant bass decay to silence. Visceral contemporary cinema sound design in stereo. No speech, voices or music."
+    },
+    {
+      "file": "click.wav",
+      "duration": 2.4,
+      "description": "A tactile close-miked stereo foley recording of a metal flashlight thumb switch being clicked on then off. Two clear crisp mechanical clicks separated by a second. Weighty spring, slightly hollow tube body with little metal ring resonance, clean noise floor. No voices or music."
+    },
+    {
+      "file": "paper.wav",
+      "duration": 3.1,
+      "description": "Close detailed foley. One dry thick sheet of paper is slowly torn halfway across, then torn away quickly with a beautiful short rush of air, paper settling on a felt surface. Dry and organic with plenty of midrange detail. No voices, no music."
+    },
+    {
+      "file": "wind.wav",
+      "duration": 8,
+      "description": "Open city rooftop wind outside a window, a low gust rising and receding, slightly whistling in a chimney, with two close soft flaps of fabric from a loose curtain. Subdued stereo film atmosphere. Clearly audible air noise. No music, people or voices."
+    },
+    {
+      "file": "pencil.wav",
+      "duration": 2.2,
+      "description": "Close intimate dry recording of a wax pencil rapidly circling a photograph on a hard table with two overlapping arcs. Quick grainy scratches and subtle paper handling, quiet in between. Clear foreground sound. No voices or music."
+    },
+    {
+      "file": "score.wav",
+      "duration": 16,
+      "description": "Original 16 second instrumental score for an intimate black-and-white paper collage mystery. Restrained cinematic chamber sound, no vocals or drums. 0–3 seconds a low woody double bass tremolo rises, sudden cutoff. 3–8 seconds suspense with sparse muted felt piano low notes and subtle bowed harmonics. Thin to near silence at 9 to 10 seconds. At about 11.5 seconds resolve gently into a soft bittersweet warm major chord with intimate cello and high felt piano, lingering and fading out by 16. Close dry and human, elegant, no big trailer hit, no beats."
+    }
+  ],
+  "narration": "Existing local KittenTTS 2 Nano Otis synthesized performance at 92.5% tempo. https://huggingface.co/KittenML/kitten-tts-2-nano • no model weights.",
+  "font": "Manrope. See assets/OFL.txt."
+}

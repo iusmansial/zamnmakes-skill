@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Thread • Cutout table</title>
+<style>
+@font-face{font-family:Manrope;src:url(Manrope.ttf)}*{box-sizing:border-box}body{margin:0;background:#171617;color:#f3e6ca;font:16px Manrope,Arial,sans-serif}main{width:min(1300px,93%);margin:auto;padding:32px 0}h1{font-size:clamp(32px,4vw,54px);line-height:1;margin:25px 0 15px;letter-spacing:-.045em}p{line-height:1.5;color:#c4beb1;max-width:75ch}a,small{font:14px monospace;color:#f4dfc3}label,button{font:650 15px Manrope;padding:10px 16px;cursor:pointer;color:inherit;border:1px solid #6c655b;border-radius:3px;background:none}button:disabled{opacity:.4;cursor:auto}label,#save{background:#f4e4cb;color:#151414}button:hover:not(:disabled),label:hover{background:#f13a26;color:white}nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:22px 0}section{display:grid;grid-template-columns:2fr 1fr;align-items:start;gap:25px}canvas{display:block;width:100%;height:auto;touch-action:none;background:#242123}#preview{background:#ed3222}#board{cursor:crosshair}small{display:block;padding:14px 0}#count{margin-left:auto}input:focus-visible+label{outline:3px solid #f38354}input{position:absolute;opacity:0;width:1px;height:1px} @media(max-width:720px){section{grid-template-columns:1fr}main{padding:15px 0}#count{margin:0}}
+</style>
+<main><small>RED THREAD / LOCAL ASSETS</small><h1>Cutout table</h1>
+<p>Choose a photo you can use. Tap around a person or object to trace its outline. Drag a point to refine it. The edge closes automatically. Everything stays on this device.</p>
+<nav><input type="file" id="src" accept="image/png,image/jpeg,image/webp"><label for="src">Open photo</label><button id="undo" disabled>Undo point</button><button id="edge" aria-pressed="true">Ivory edge ✓</button><button id="save" disabled>Save PNG ↓</button><small id="count">No photo loaded</small></nav>
+<section><div><canvas id="board" width="800" height="490"></canvas><small>01 &nbsp; TRACE</small></div><div><canvas id="preview" width="460" height="460"></canvas><small>02 &nbsp; PREVIEW ON RED</small><p>The exported file has a transparent background. Use it as a separate layer over the skyline, a document or a diagram.</p></div></section></main>
+<script>
+const $=id=>document.getElementById(id), board=$('board'),preview=$('preview'),ctx=board.getContext('2d'),view=preview.getContext('2d')
+let img=null,pts=[],rim=true,name='subject',drag=-1
+function path(points){const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p}
+function render(target,scale){
+ const p=path(pts), w=Math.max(2,Math.min(img.width,img.height)*.009);
+ const xs=pts.map(v=>v[0]),ys=pts.map(v=>v[1]),pad=rim?w+2:2;
+ const x=Math.floor(Math.min(...xs)-pad),y=Math.floor(Math.min(...ys)-pad);
+ const W=Math.ceil(Math.max(...xs)+pad-x),H=Math.ceil(Math.max(...ys)+pad-y)
+ if(scale===0){target.canvas.width=W;target.canvas.height=H;scale=1}
+ else{scale=Math.min(428/W,428/H);target.clearRect(0,0,460,460)}
+ target.save();target.translate((target.canvas.width-W*scale)/2,(target.canvas.height-H*scale)/2);target.scale(scale,scale);target.translate(-x,-y)
+ if(rim){target.lineJoin='round';target.lineWidth=w*2;target.strokeStyle='#f3e6ca';target.stroke(p)}
+ target.clip(p);target.drawImage(img,0,0);target.restore()
+}
+function refresh(){
+ if(!img)return;
+ ctx.drawImage(img,0,0);let r=board.width/board.getBoundingClientRect().width;
+ ctx.lineWidth=2*r;ctx.strokeStyle='#ff3b21';ctx.stroke(path(pts))
+ for(const [x,y] of pts){ctx.beginPath();ctx.arc(x,y,4*r,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();ctx.stroke()}
+ $('count').textContent=pts.length+' points';$('undo').disabled=!pts.length;$('save').disabled=pts.length<3
+ view.clearRect(0,0,460,460);if(pts.length>=3)render(view,1)
+}
+$('src').onchange=async e=>{let f=e.target.files[0];if(!f)return;let next=await createImageBitmap(f);if(img)img.close();img=next;name=f.name.replace(/\.[^.]+$/,'');pts=[];board.width=img.width;board.height=img.height;refresh()}
+function at(e){let r=board.getBoundingClientRect();return [Math.max(0,Math.min(board.width,(e.clientX-r.x)*board.width/r.width)),Math.max(0,Math.min(board.height,(e.clientY-r.y)*board.height/r.height))]}
+board.onpointerdown=e=>{if(!img)return;let a=at(e);drag=pts.findIndex(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<10*board.width/board.getBoundingClientRect().width);if(drag<0){pts.push(a);drag=pts.length-1}board.setPointerCapture(e.pointerId);refresh()}
+board.onpointermove=e=>{if(drag>=0){pts[drag]=at(e);refresh()}}
+board.onpointerup=board.onpointercancel=()=>drag=-1
+$('undo').onclick=()=>{pts.pop();drag=-1;refresh()}
+$('edge').onclick=()=>{rim=!rim;$('edge').textContent='Ivory edge '+(rim?'✓':'–');$('edge').setAttribute('aria-pressed',rim);refresh()}
+$('save').onclick=()=>{const c=document.createElement('canvas');render(c.getContext('2d'),0);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-cutout.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})}
+</script></html>

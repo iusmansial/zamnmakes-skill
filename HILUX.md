@@ -1,0 +1,1 @@
+Follow [SKILL.md](SKILL.md) for Red Thread. Run `uv run --frozen python scripts/direct.py brief` from this folder for the current approved direction. Use a separate episode folder for new work. See [README.md](README.md) for setup.

@@ -1,0 +1,10 @@
+{
+ "narration": [],
+ "events": [
+    {"file":"city","at":0,"trim":[1,5],"db":-29,"bus":"air","fade":[0.15,0.6]},
+    {"file":"thread","at":0.98,"sync":0.436,"db":-17,"pan":0.38,"echo":0.19},
+    {"file":"pencil","at":1.12,"trim":[0.64,1.26],"db":-20,"pan":0.5},
+    {"file":"paper","at":2.20,"trim":[1.67,2.79],"sync":2.197,"db":-12},
+    {"file":"boom","at":2.32,"sync":0.082,"db":-13,"rate":1.12,"echo":0.18}
+ ]
+}
