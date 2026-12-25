@@ -18,7 +18,7 @@ A 20-second fictional memory. A father promises the sea to a child who lives in 
 
 ## Production
 
-Six original transparent cutouts generated with OpenAI image generation. The house, mesa, child with shell, whale, brush and bed are independent plates. The flock, layered waves, telegraph poles, paint tin, fish, bubbles, light and bedroom projection are drawn in [film.py](film.py) and the printshop library. Mesa and Marine supply the inks. Every frame uses the same 1600 × 900 design space.
+Six original transparent cutouts generated with OpenAI image generation. Each [art prompt](art-prompts.json) combines the common print treatment with one subject description. Choose an image tool that can keep transparent edges, or isolate each subject locally. The house, mesa, child with shell, whale, brush and bed are independent plates. The flock, layered waves, telegraph poles, paint tin, fish, bubbles, light and bedroom projection are drawn in [film.py](film.py) and the printshop library. Mesa and Marine supply the inks. Every frame uses the same 1600 × 900 design space.
 
 The narrator is the local Kokoro English voice af_bella, rendered once at speed 0.86. The source WAV is time-stretched to 0.904× playback speed. The five entries in [mix.json](mix.json) place pauses in that performance. The [captions](voice/captions.srt) describe the final timeline. To use the planner with these captions, supply the **rendered voice stem** from build/voice.wav. The source in voice/voice.wav has shorter pauses.
 

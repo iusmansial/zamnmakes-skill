@@ -23,7 +23,7 @@ class Studio(unittest.TestCase):
         self.assertEqual([len(x) for x in motion.BANK.values()],[30,40,30,25,40,25])
         from rt.core import checksum
         thumbs=list((ASSETS/"motion").glob("*.jpg"))
-        self.assertEqual(len(set(map(checksum,thumbs))),242)
+        self.assertEqual(len(set(map(checksum,thumbs))),266)
         d=Stage(160,90)
         for section,names in BANK.items():
             for key in names:
@@ -111,6 +111,11 @@ class Studio(unittest.TestCase):
 
     def test_colour_direction(self):
         from rt.direction import TREATMENTS,bed_events,contact
+        from rt import vignettes
+        self.assertEqual(vignettes.select('A spinning wheel','science',[]),'wheel')
+        self.assertEqual(vignettes.select('We hear a passing train','report',[]),'express')
+        self.assertEqual(set(TREATMENTS),set(vignettes.PAIRS))
+        self.assertEqual(len(vignettes.NAMES),24)
         from rt.printshop import PALETTES
         self.assertEqual(len(PALETTES),12)
         self.assertEqual(len({v[2] for v in TREATMENTS.values()}),12)
@@ -143,3 +148,5 @@ class Studio(unittest.TestCase):
             self.assertEqual([b['frames'] for b in choices[0]],[b['frames'] for b in choices[2]])
             cli('new',base/'copy','--from','tide')
             self.assertTrue((base/'copy'/'plates'/'whale.png').is_file())
+            prompts=load(base/'copy'/'art-prompts.json')['subjects']
+            self.assertEqual(set(prompts),{p.stem for p in (base/'copy'/'plates').glob('*.png')})

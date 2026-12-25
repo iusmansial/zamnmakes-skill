@@ -8,6 +8,7 @@ from .chapters import stamp,cues
 from .ledger import context
 from .direction import TREATMENTS, propose, treatment, bed_events, contact
 from .printshop import PALETTES
+from . import vignettes
 
 def cmdline(cmd):
     p=cmd.add_parser('plan',help='Build editable timing studies from timed captions or a reading script')
@@ -122,20 +123,20 @@ def write_json(path,x):path.write_text(json.dumps(x,indent=2,ensure_ascii=False)
 def project(folder,start,end,rows,beats,voice,gain,score):
     for sub in ('plates','voice','foley'):(folder/sub).mkdir(parents=True)
     src=['"""Timing study. Replace symbolic marks with directed compositions. Local time per shot."""',
-         'from rt import motion, direction, printshop','from rt.press import finish','from pathlib import Path',
-         'SHARED_INPUTS=[Path(direction.__file__)]',
+         'from rt import motion, direction, printshop, vignettes','from rt.press import finish','from pathlib import Path',
+         'SHARED_INPUTS=[Path(direction.__file__),Path(vignettes.__file__)]',
          'LOCAL_EDITS=True','def art(key):','    return direction.layers(Path(__file__).parent,key)',
          'SHOTS=[']
     events=bed_events(score,(end-start)/FPS);notes=[]
     for beat in beats:
         a,b=beat['frames'];key=beat['key']
         src.append(f'    ({key!r}, {a}, {b}, art({key!r})),')
-        notes.append(f"**{key} · {a/FPS:.2f}s · {beat['role']}**  \n{beat['line']}  \n{beat['direction']}  \nAlternative — {beat['alternate']}  \nArt — {beat['subject']} · {beat['colors']} · {beat['layout']}")
+        notes.append(f"**{key} · {a/FPS:.2f}s · {beat['role']}**  \n{beat['line']}  \n{beat['direction']}  \nAlternative — {beat['alternate']}  \nArt — {beat['subject']} · {beat['colors']} · {beat['layout']} · sketch {beat['illustration']}")
         if beat['cue']:events.append(beat['cue'])
     src+= [']','MOMENTS=motion.moments(SHOTS)']
     for beat in beats:
         key=beat['key']
-        opts={k:beat[k] for k in ['layout','label','move','reveal','overlay','diagram','colors','gesture']}
+        opts={k:beat[k] for k in ['layout','label','move','reveal','overlay','diagram','colors','gesture','illustration']}
         src.extend(['',f'def {key}(d,shot,q):',f'    direction.board_scene(d,shot,q,**{opts!r})'])
     src+=['','CAMERAS={fn.__name__:[fn] for fn in ['+', '.join(b['key'] for b in beats)+']}',
           'def draw(d,_,shot,i):','    CAMERAS[shot["kind"]][0](d,shot,i/max(1,shot["frames"]-1))','    finish(d)']
@@ -167,7 +168,7 @@ def plan(args):
     film=treatment(' '.join(line for _,_,line in lines),args.treatment)
     primary,secondary,default_music,_,_=TREATMENTS[film]
     score=default_music if args.score=='auto' else args.score
-    recent=[]
+    recent=[];objects=[]
     count=sum(map(len,groups))
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
@@ -187,6 +188,9 @@ def plan(args):
             choice['diagram']=['orbit','gear','nodes','pulse','mesh','rings'][j%6]+'-plain'
             key=f's{j+1:04}'
             subject=args.motif if role in ('plant','answer','echo') else spoken
+            sketch=vignettes.select(subject if role in ('plant','answer') else spoken,film,objects,args.variation)
+            objects.append(sketch)
+            choice['illustration']=sketch
             cue=contact(spoken,choice['reveal'],role,round((a+min(7,(b-a)//3))/FPS,4))
             if cue and cue['file']==last_hit:cue=None
             last_hit=cue and cue['file']

@@ -6,14 +6,14 @@
 
 **A Thousand Miles** · 20 seconds · One voice, six illustrated plates and a room with a secret. The preview above is silent.
 
-[Watch with sound](https://raw.githubusercontent.com/iusmansial/zamnmakes-skill/main/references/showcase/tide.mp4) · [Full HD and captions](https://github.com/iusmansial/zamnmakes-skill/releases/tag/v4.0.0) · [Read the script](assets/tide/story.md) · [Inspect the cameras](assets/tide/film.py) · [Explore the mix](assets/tide/mix.json)
+[Watch with sound](https://raw.githubusercontent.com/iusmansial/zamnmakes-skill/main/references/showcase/tide.mp4) · [Full HD and captions](https://github.com/iusmansial/zamnmakes-skill/releases/tag/v4.0.0) · [Read the script](assets/tide/story.md) · [See the art prompts](assets/tide/art-prompts.json) · [Inspect the cameras](assets/tide/film.py) · [Explore the mix](assets/tide/mix.json)
 
 ## What you can change
 
 | Tool | What it gives you |
 | --- | --- |
 | [Art direction](references/colour.md) | 12 palettes, 12 story treatments, alternate staging for each beat and editable camera functions |
-| [Motion gallery](assets/motion/index.html) | 242 animated previews. Explore 20 new transitions, 16 new effects and 16 new prop movements alongside the original 190 presets. |
+| [Motion gallery](assets/motion/index.html) | 266 animated previews. Explore 24 procedural illustrations, 20 new transitions, 16 new effects and 16 new prop movements alongside the original 190 presets. |
 | [Listening room](assets/foley/index.html) | 350 effects and 13 scores at 48 kHz. Includes 12 new instrumental cues and 26 new effects. Search, listen and copy a timed cue. |
 | [Cutout table](assets/cut.html) | Prepare separate transparent foreground, subject and background plates. |
 | [Local studio](studio.html) | Play the short, audition the 12 treatments, change inks and copy the matching planner flags. Open the HTML files locally after cloning. |

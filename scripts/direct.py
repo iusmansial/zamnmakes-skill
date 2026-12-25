@@ -66,6 +66,8 @@ def main():
         src=ASSETS if args.template=='reply' else ASSETS/args.template
         for name in ('film.py','mix.json','story.md'):
             shutil.copyfile(src/name,out/name)
+        if (src/'art-prompts.json').exists():
+            shutil.copyfile(src/'art-prompts.json',out/'art-prompts.json')
         if args.template in ('reply','tide'):
             for sub in ('plates','voice'):
                 shutil.copytree(src/sub,out/sub,dirs_exist_ok=True)

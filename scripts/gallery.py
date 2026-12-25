@@ -4,9 +4,9 @@ from rt.core import ASSETS
 from rt.draw import Stage
 from rt.press import cut, INK, IVORY, RED, thread
 import json,skia as sk
-from rt import printshop
+from rt import printshop, vignettes
 from rt.draw import grad
-BANK = {**printshop.BANK, **fx.BANK}
+BANK = {**printshop.BANK, 'illustration':vignettes.NAMES, **fx.BANK}
 
 def colour_sample(d,kind,name,q):
     ink,paper,signal,teal,gold,shadow=printshop.palette('lagoon')
@@ -29,6 +29,10 @@ def colour_sample(d,kind,name,q):
 
 
 def paint(d,kind,name,q):
+    if kind=='illustration':
+        d.rect(0,0,1600,900,'FEEFCF')
+        vignettes.draw(d,name,q,size=1.43)
+        return
     if kind in printshop.BANK:
         return colour_sample(d,kind,name,q)
     d.rect(0,0,1600,900,IVORY)
@@ -61,7 +65,7 @@ def build(only_new=False):
     d=Stage(w,h)
     strip=Stage(w*4,h*3)
     for kind,variants in BANK.items():
-        if only_new and kind not in printshop.BANK:continue
+        if only_new and kind in fx.BANK:continue
         for name in variants:
             for i in range(12):
                 paint(d,kind,name,i/11)

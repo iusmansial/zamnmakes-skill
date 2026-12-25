@@ -153,9 +153,9 @@ def layers(folder,key):
     if main.is_file():found.insert(0,main)
     return [f.stem for f in found]
 
-def board_scene(d,shot,q,*,colors,layout,move,reveal,overlay,label,diagram,gesture=None):
+def board_scene(d,shot,q,*,colors,layout,move,reveal,overlay,label,diagram,gesture=None,illustration=None):
     """Editable blocking. Each source may have any number of registered layers."""
-    from . import motion
+    from . import motion, vignettes
     from .press import cut,ramp,thread
     ink,paper,signal,second,light,shadow=palette(colors)
     u=ease(q)
@@ -166,15 +166,11 @@ def board_scene(d,shot,q,*,colors,layout,move,reveal,overlay,label,diagram,gestu
         plates=shot['art']
         if not plates:
             with d.group(x,y,size/1100,angle):
-                if layout in ('cutaway','constellation','trace'):
-                    motion.diagram(d,diagram,q,center=(0,0),size=.8)
+                if illustration:
+                    with motion.move(d,move,q,(0,0),depth=.68):
+                        vignettes.draw(d,illustration,q,colors=colors,center=(0,0),size=1.12)
                 else:
-                    # Paper silhouettes mark the planes until the artist supplies plates.
-                    with motion.move(d,move,q,(0,0)):
-                        d.dot(0,-70,196,fg)
-                        d.path([(-324,228),(-56,-85),(80,-16),(360,228)],fg)
-                        d.path([(-152,-155),(128,-170),(155,35),(-122,42)],signal)
-                        d.dot(42,-71,44,light)
+                    motion.diagram(d,diagram,q,center=(0,0),size=.8)
             return
         for j,key in enumerate(plates):
             depth=j/max(1,len(plates)-1)

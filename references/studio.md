@@ -31,7 +31,7 @@ See [Fridays](../assets/fridays/README.md) for two worked chapters that carry a 
 
 ## Direct a move
 
-[Audition the presets](../assets/motion/index.html) and copy a call into a shot. There are 242 previews, including 20 new transitions, 16 atmosphere effects and 16 prop motions in rt.printshop. Use progress q from 0 to 1. The camera and actor functions are rigid transforms. For a hand or instrument, choose a real joint as the pivot. Move the near and far planes separately. Keep the incoming composition fully painted when the mask opens.
+[Audition the presets](../assets/motion/index.html) and copy a call into a shot. There are 266 previews, including 24 illustrated scenes and 20 new transitions, 16 atmosphere effects and 16 prop motions in rt.printshop. Use progress q from 0 to 1. The camera and actor functions are rigid transforms. For a hand or instrument, choose a real joint as the pivot. Move the near and far planes separately. Keep the incoming composition fully painted when the mask opens.
 
 ```python
 from rt import motion
