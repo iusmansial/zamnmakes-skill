@@ -25,7 +25,7 @@ small{margin-right:10px}input{accent-color:var(--red);max-width:170px}
 @media(max-width:690px){aside pre{flex-basis:100%}main{grid-template-columns:repeat(2,minmax(0,1fr))}main button{font-size:14px}}
 </style></head><body>
 <header><strong>Red Thread Studio</strong><a href="../foley/index.html">Sound library ↗</a></header>
-<h1>Motion library</h1><p>Hover to audition. Select a move to scrub the frames and copy its Python cue.</p>
+<h1>Motion library</h1><p>Hover to play. Select a move to scrub the frames and copy its Python cue.</p>
 <nav aria-label="Preset families"></nav>
 <aside><pre></pre><input type="range" min="0" max="11" value="6" aria-label="Frame"><button id="copy">Copy cue</button></aside>
 <main></main>
@@ -33,7 +33,7 @@ small{margin-right:10px}input{accent-color:var(--red);max-width:170px}
 <script src="index.js"></script>
 <script>
 const el=t=>document.querySelector(t),main=el('main'),pre=el('pre'),slider=el('input'),copy=el('#copy');
-const titles=['Camera','Reveals','Atmosphere','Acting','Diagrams','Type'];
+const titles=['Transitions','Particles','Props','Camera','Reveals','Atmosphere','Acting','Diagrams','Type'];
 let selected=null,timer,playing;
 function frame(b,i){b.firstChild.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*50)+'%'}
 function stop(){clearInterval(timer);if(playing)frame(playing,playing===selected?+slider.value:6);playing=null}
@@ -51,10 +51,11 @@ Object.keys(BANK).forEach((kind,i)=>{
    b.onpointerenter=()=>play(b);b.onpointerleave=stop;
    b.onclick=()=>{
     stop();if(selected)selected.removeAttribute('aria-current');selected=b;b.setAttribute('aria-current',true);
-    let call="motion."+kind+"(d, '"+name+"', q";
-    if(kind==='actor'||kind==='move')call='with '+call+'):\n    draw_layer(d)';
-    else call+=({headline:", 'LAST SIGNAL'",reveal:', lambda: draw_layer(d)',diagram:', values=(.25,.62,.47,.9)'}[kind]||'')+')';
-    pre.textContent='from rt import motion\n'+call;slider.value=6;copy.textContent='Copy cue';play(b)
+    const moduleName=['transition','effect','action'].includes(kind)?'printshop':'motion';
+    let call=moduleName+"."+kind+"(d, '"+name+"', q";
+    if(['actor','move','action'].includes(kind))call='with '+call+'):\n    draw_layer(d)';
+    else call+=({transition:", lambda: draw_layer(d), edge='FEEFCF'",headline:", 'LAST SIGNAL'",reveal:', lambda: draw_layer(d)',diagram:', values=(.25,.62,.47,.9)'}[kind]||'')+')';
+    pre.textContent='from rt import '+moduleName+'\n'+call;slider.value=6;copy.textContent='Copy cue';play(b)
    };
    main.append(b);
   });main.firstChild.click();stop()

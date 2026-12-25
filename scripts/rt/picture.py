@@ -63,6 +63,8 @@ def render(m,folder,dest,w,reuse_only=False):
     # Only compositions importing the extended library depend on its implementation.
     text=(folder/'film.py').read_text(encoding='utf8')
     if 'motion' in text:shared.append(ROOT/'scripts/rt/motion.py')
+    if 'printshop' in text:
+        shared.append(ROOT/'scripts/rt/printshop.py')
     shared.extend(folder/x for x in getattr(m,'SHARED_INPUTS',[]))
     t=time.monotonic()
     rendered=render_reel(dest,shots,m.draw,lambda w,h:None,width=w,height=w*9//16,shared=shared,inputs=inputs,reuse_only=reuse_only)

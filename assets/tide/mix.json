@@ -1,0 +1,21 @@
+{
+  "narration": [[0,3.83,0.18],[3.83,7.2,4.58],[7.2,9.51,9.98],[9.51,11.13,13.11],[11.13,13.85,15.87]],
+  "events": [
+    {"file":"score-tide","at":0,"db":-15,"bus":"score","fade":[0.035,1.5]},
+    {"file":"score-strata","at":10.15,"trim":[21.9,31.75],"db":-19,"bus":"score","fade":[2.1,1.13]},
+    {"file":"scene-shore","at":0,"trim":[1.36,6.29],"db":-21,"bus":"air","fade":[0.4,1.24]},
+    {"file":"scene-pigeons","at":2.25,"db":-29,"pan":0.42,"sync":0.839},
+    {"file":"scene-pass","at":3.76,"db":-20,"sync":0.437,"rate":0.77,"pan":-0.21},
+    {"file":"wind","at":3.7,"db":-24,"bus":"air","fade":[0.7,1.24]},
+    {"file":"scene-pass","at":5.89,"db":-28,"sync":0.437,"rate":1.46,"pan":0.24},
+    {"file":"scene-reverse","at":7.99,"db":-27,"sync":1.965,"rate":1.2},
+    {"file":"scene-lid","at":8.12,"db":-16,"sync":0.963,"rate":0.81},
+    {"file":"rain-drop","at":8.68,"db":-24,"pan":-0.13,"trim":[0,1.23]},
+    {"file":"scene-brush","at":9.73,"sync":0.681,"db":-13,"pan":0.13,"rate":0.84},
+    {"file":"scene-sub","at":10.54,"sync":0.095,"db":-23},
+    {"file":"scene-deep","at":9.96,"db":-21,"bus":"air","fade":[0.54,1.1]},
+    {"file":"scene-glass","at":13.06,"db":-25,"sync":0.374,"rate":0.81,"echo":0.24},
+    {"file":"scene-shore","at":13.8,"trim":[0.2,6.4],"db":-23,"bus":"air","fade":[1.1,1.32]},
+    {"file":"score-tide","at":18.42,"trim":[0,1.56],"db":-24,"bus":"score","fade":[0.04,0.65]}
+  ]
+}

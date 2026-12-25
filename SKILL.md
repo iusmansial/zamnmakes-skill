@@ -1,34 +1,33 @@
 ---
 name: red-thread
-description: Direct, plan, queue, assemble and refine Red Thread Studio v3 films such as The Reply. Use for the 02 + 04 investigative cutout and screen print look, clue-driven visual stories, synchronized Foley, fast local picture edits, or saving feedback about this house style.
+description: Direct and render cinematic paper-cut films with story-specific colour, layered motion, a consistent narrator and synchronized sound. Use for a short, documentary, explainer, trailer, fiction, long-form chapter edit, Red Thread or 02 + 04 style, or a revision of this studio's direction.
 ---
 
-# Red Thread Studio v3
+# Red Thread Studio 4
 
-Use the user's current direction first. Keep this style distinct from other studio looks. Start with `uv run --frozen python scripts/direct.py brief` in the skill directory and look at [the visual reference](references/contact.jpg). Both are small. See [The Reply](references/the-reply.mp4) for pacing. Consult [the setup guide](README.md) once per new environment. Use [the rendering notes](references/render.md) only when making or editing a film.
+Work from this directory. Read the [setup](README.md) once, run `uv run --frozen python scripts/direct.py brief` and look at the [colour reel](references/showcase/tide.jpg). The current brief and the creator's latest request lead. Use [the colour guide](references/colour.md) for visual planning or [the studio guide](references/studio.md) for long edits. Open only the current chapter and the adjacent handoff. Keep the full catalogues and media on disk.
 
-## Find the story
+## Choose the idea before the effect
 
-- For a new brief, ask together for missing essentials such as topic, angle and duration. Use the discretion the creator gives you. On a revision, preserve the prior story, speaker and approved art unless asked to change them.
-- Write one concrete question, one visible clue and the moment the clue changes meaning. Consider three possible payoffs. Prefer the one a viewer can work out a beat before the narrator says it. Start inside the event.
-- Check factual work against current primary sources. Save links, dates, permissions and reconstruction notes in the episode. Distinguish generated illustrations from evidence.
-- Choose a new object for each story. A punched ticket might first tell us where a train went, then reveal who never boarded. A child's chalk line could become a flood level. Invent the transformation that belongs to this particular story.
+1. Ask together for any essential missing topic, angle, audience or duration. If given creative freedom, choose and proceed. For a revision keep the approved facts, narrator, art and timing unless the request changes them.
+2. Write the promise in one sentence. Identify what the audience thinks at the opening, what they can discover on their own, and what the final image leaves them feeling. For reporting, check primary sources and save dates, URLs, permissions and reconstruction notes. Label illustrative scenes honestly.
+3. Sketch three **different ways of seeing** the subject. Try a character's physical action, a change of scale, and a surprising relationship between two places or moments. Pick the clearest and most surprising. Invent one animation or transition that would make little sense in another story. The included films demonstrate craft. Let their actual props stay in those films.
+4. Plan the soundtrack and visuals on the same clock. Set the action, point of focus, colour change, motion, cut and sound for each beat in the project's story.md. Vary the density with the story. Add reaction shots, short inserts or an uninterrupted reveal wherever they earn attention. There is no required shot count or quota of effects.
 
-## Direct the cut
+## Direct the image
 
-Use [style.json](references/style.json) for ink, palette and art prompts. Compose with **02** for the human detail, a rough photographic edge, a real texture and a tight crop. Open into **04** for the consequence, a bold silhouette with generous space. Use vermilion to guide attention, ivory for light and black for mass. Show meaning with shape and rhythm as well as color. Use the host's available art tool or licensed assets. Prepare separate transparent plates. Build geometry, shadows, marks and type in code.
+Keep the **02** photographic texture, fine scissor edge and human detail. Use **04** screen-print mass, strong silhouettes and space to explain a consequence. Pick inks for this story and change one relationship when meaning changes. Guide attention with size, contrast and motion as well as colour. A literal thread, eye, diagram or red accent needs a reason in this scene. The three-ink prompt in style.json belongs to the classic reference only.
 
-Place a near edge, an action plane and a far silhouette. Move them at different speeds around the clue. Carry its screen position, direction or sound into the next shot. Let a foreground object conceal a cut. Spend intricate motion on the turn in the story. Leave the rest still enough to read. Keep the paper physical and the subjects anatomically intact.
+Use your own host's available image tools, licensed materials or original illustration. Prepare independent transparent plates and record provenance. Draw geometry, lighting, shadows, type, mechanisms and particles in code. Stage a foreground obstruction, main action and distant reference when depth helps. Keep anatomy, contact points, perspective and scale believable. Combine a large move with smaller secondary motion, then give the viewer a clean hold. Bridge cuts with a gesture, shape, material, sound or change of viewpoint. Sometimes cut directly.
 
-Lock one calm local narration take before timing shots. Leave room to infer the answer. Choose a particular material for each meaningful action. Let distance change its timbre and position. Use a quiet gap before the payoff and make the score follow the change in meaning. Audition [the sound library](assets/foley/index.html) only as needed.
+## Direct the ear
 
-## Build a long film
+Write for one listener. Read it aloud. Lock one soothing local voice and audition the emotional turn. Cut words before speeding up speech. Time edits to the actual take and keep a breath on both sides of the discovery. Choose the musical arc by ear from the [listening room](assets/foley/index.html) or bring new licensed music. Give each important contact a specific material, distance and position. Make a sound lead us into a scene. Let a sound disappear when the story turns. Check that every word survives on a phone.
 
-Use [the studio guide](references/studio.md) for timed planning, queue controls, the shared performance and chapter assembly. Run `plan` on aligned SRT and the edited WAV. Text-only plans have estimated timing. Read only the current chapter brief and the adjacent handoff. Replace every study label and illustrative graph with original directed scenes. Use the [motion gallery](assets/motion/index.html) for moves and [listening room](assets/foley/index.html) for material cues. Keep the clue, lighting and screen direction consistent across boundaries. Check the first and last frames together. Use one background worker. Assemble verified chapters in order and review the joins on the final master. Use `watch` for a light viewing copy.
+## Produce and review
 
-## Produce and hand off
-
-1. Create a separate project with `new` or `plan`. Keep the reference film intact. Write the script, cue times and asset notes in that project's story.md. Replace the starter composition. Use short linked sequences for long stories.
-2. Run `board`, then `draft`. Watch muted for the clue, listen without pictures for the story and then check them together. Remove effects that compete with the words. Compare the frames against the reference at phone size.
-3. Run `render --stems` and `verify`. Use `mix` alone for sound-only revisions. Deliver the actual movie, captions if spoken, and requested extras. Distinguish tested outputs from plans. Preserve the source project.
-4. After meaningful feedback, append one concise decision with `remember` and a reason. Only use `--approved` for an explicit lasting user preference. Save a one-off experiment in story.md or as a trial. Review `brief` before handoff. Keep the [decision history](references/decisions.jsonl) with the same checkout as the renderer and examples. Record any implementation change alongside its decision. A preference by itself does not change code.
+- Follow [rendering](references/render.md). Start a separate project with `new` or `plan`. For timed work use the edited 48 kHz WAV and aligned SRT. Text plans estimate duration. The generated layouts, keywords, score and gestures are proposals. Replace all placeholders, labels and invented diagrams. Write your own camera functions and sound cues when a better idea occurs. Extend the project first, keeping shared code small.
+- Run `board`, then `draft`. Check the opening, turn and ending together at thumbnail size. Watch muted. Can someone explain the change? Listen without pictures. Is the voice natural and the story clear? Then check sync, edges, physical continuity, caption readability, repeated compositions and music joins. Fix weak beats before final rendering.
+- For longer work keep one performance, direct each chapter and vary the scale and score across chapters. Run one background worker and assemble verified chapters in order. Watch the joins.
+- Run `render --stems` and `verify`. Use `mix` for sound-only changes. Deliver the film, captions for speech and requested extras. Preserve editable sources. Distinguish tested results from planned work.
+- Log enduring preferences with `remember` and a reason. Use `--approved` only for an explicit lasting user decision. Save trials separately. Record an effective technique as a success with its source. Keep the [ledger](references/decisions.jsonl) with the renderer. Check `brief` before handoff.

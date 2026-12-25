@@ -1,4 +1,4 @@
 interface:
-  display_name: "Red Thread Studio v3"
-  short_description: "Direct and render paper-cut documentary films"
+  display_name: "Red Thread Studio 4"
+  short_description: "Direct colourful cutout films with motion and sound"
   default_prompt: "Use $red-thread to make a cinematic cutout story with synchronized sound."

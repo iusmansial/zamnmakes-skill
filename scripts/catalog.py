@@ -32,6 +32,8 @@ def build():
         onset=int(np.argmax(x>.18*x.max()))
         attack=round(onset/rate,5)
         cue=next((e for e in cues if e['file']==code),dict(file=code,at=max(.5,attack),db=-20,sync=attack,fade=[.001,.012]))
+        if group=='Score':
+            cue=dict(file=code,at=0,bus='score',db=-19,fade=[.35,1.4])
         out.append(dict(key=code,title=label,group=group,seconds=round(len(x)/rate,3),bars=bars,cue=cue))
     (bank/'catalog.js').write_text('const LIB='+json.dumps(out,ensure_ascii=False)+';\n',encoding='utf-8')
     print(len(out),'takes •',bank/'index.html')

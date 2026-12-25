@@ -2,6 +2,7 @@
 import json,os
 from pathlib import Path
 from .core import ROOT,STYLE
+from .printshop import PALETTES
 
 FILE=ROOT/'references/decisions.jsonl'
 def entries(path=FILE):
@@ -22,7 +23,8 @@ def context(path=FILE):
         elif item['state']=='approved':
             active[key]=item['decision']
             if avoid.get(key)==item['decision']:avoid.pop(key)
-    return dict(look=STYLE['name'],revision=len(items),active=active,master=STYLE['palette'],
+    return dict(look=STYLE['name'],revision=len(items),active=active,
+                palettes=list(PALETTES),classic=STYLE['palette'],
                 avoid=avoid,examples=dict(list(wins.items())[-5:]))
 
 def record(key,text,reason,approved=False,path=FILE,state=None,source=None):

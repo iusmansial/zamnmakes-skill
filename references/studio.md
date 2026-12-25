@@ -1,4 +1,4 @@
-# Red Thread Studio v3
+# Red Thread Studio 4
 
 Keep one story, one recording and one timing reference. Build a long film as a sequence of short chapters. Everything below runs from the skill folder after `uv sync --frozen`. The live checkout is shared between agents. The CPU path runs without an API key or network once the environment is installed.
 
@@ -7,7 +7,7 @@ Keep one story, one recording and one timing reference. Build a long film as a s
 1. Write the payoff first. Name the object that changes meaning. Plant it in a human action and repeat the action with one missing detail. A 10–12 minute story needs smaller answers along the way. Each chapter should change what the viewer expects next.
 2. In each chapter reserve one shot for the hardest animation, such as the mechanism behind a claim. Stage a reaction, a source and a consequence around it. Make the precise action happen on the word or the breath that earns it. Reuse the camera code, then change the blocking and the point of view.
 3. Rehearse the ending against the opening early. Carry a sound, angle or trajectory between chapters. Record the same speaker on one edited timeline. On a hot laptop, finish local speech before starting a long picture queue.
-4. Run `brief`. Read [the style card](style.json) and the current chapter's story.md. Use the visual and sound libraries on demand. The full plan, effect index and ledger stay on disk. Ask for missing creative decisions together unless the user has delegated them.
+4. Run `brief`. Read [the colour guide](colour.md) and the current chapter's story.md. Use the visual and sound libraries on demand. The full plan, effect index and ledger stay on disk. Ask for missing creative decisions together unless the user has delegated them.
 
 ## Set up the timeline
 
@@ -24,14 +24,14 @@ A reading script also works. For example, `plan ../script.txt --seconds 660 --mo
 The planner groups lines using their timing and uses English sentence cues for an initial shot list. It suggests shot roles, transitions, sound hits and compositions. **The result is a timing study.** Words, diagrams and circles in the study are stand-ins. Check sources and replace the examples with bespoke artwork and measured values before release. The planner cannot infer a licensed visual, research a claim or judge the payoff.
 
 - `plan.json` is a snapshot for scheduling. `direction.json` freezes the current preferences. Use the chapter's film.py and mix.json as the live edit.
-- Drop a transparent PNG such as `plates/s0001.png` beside the first chapter's film.py to replace an abstract symbol. Change the matching camera function to recompose, animate and remove the timing labels. Keep the camera dependency list accurate. See [rendering](render.md).
+- Drop a transparent PNG such as `plates/s0001.png` or a stack such as `plates/s0001-01.png` and `plates/s0001-02.png` beside the first chapter's film.py to replace an abstract symbol. Change the matching camera function to recompose, animate and remove the timing labels. Keep the camera dependency list accurate. See [rendering](render.md).
 - Use one composition function per shot. The generated LOCAL_EDITS setting assumes local time and explicit shot dependencies. A shared helper change still repaints its chapter. Include files used by all cameras in SHARED_INPUTS. Keep custom drawing logic in film.py or declare the module file as an input.
 
 See [Fridays](../assets/fridays/README.md) for two worked chapters that carry a red ticket stripe into a railway signal.
 
 ## Direct a move
 
-[Audition the presets](../assets/motion/index.html) and copy a call into a shot. The 190 named variations combine 50 underlying families. Use progress q from 0 to 1. The camera and actor functions are rigid transforms. For a hand or instrument, choose a real joint as the pivot. Move the near and far planes separately. Keep the incoming composition fully painted when the mask opens.
+[Audition the presets](../assets/motion/index.html) and copy a call into a shot. There are 242 previews, including 20 new transitions, 16 atmosphere effects and 16 prop motions in rt.printshop. Use progress q from 0 to 1. The camera and actor functions are rigid transforms. For a hand or instrument, choose a real joint as the pivot. Move the near and far planes separately. Keep the incoming composition fully painted when the mask opens.
 
 ```python
 from rt import motion

@@ -6,6 +6,8 @@ import soundfile as sf
 from .core import FPS, RATE
 from .chapters import stamp,cues
 from .ledger import context
+from .direction import TREATMENTS, propose, treatment, bed_events, contact
+from .printshop import PALETTES
 
 def cmdline(cmd):
     p=cmd.add_parser('plan',help='Build editable timing studies from timed captions or a reading script')
@@ -15,6 +17,12 @@ def cmdline(cmd):
     p.add_argument('--chapter',type=float,default=60)
     p.add_argument('--voice',type=Path,help='One aligned 48 kHz WAV with SRT')
     p.add_argument('--motif',required=True,help='The physical clue to plant and pay off')
+    p.add_argument('--treatment', choices=['auto', *TREATMENTS], default='auto')
+    p.add_argument('--palette', choices=list(PALETTES), help='Lock a named palette for the entire cut')
+    scores=[t[2] for t in TREATMENTS.values()]
+    p.add_argument('--score', choices=['auto','none', *scores], default='auto')
+    p.add_argument('--pace', choices=['hold','balanced','detail'], default='balanced')
+    p.add_argument('--variation', type=int, default=0, help='Change visual choices without retiming narration')
     p.set_defaults(dispatch=plan)
 
 def ms(f):return round(1000*f/FPS)
@@ -69,29 +77,29 @@ def partition(lines,n,seconds):
         yield a,b,lines[i:h]
         k=stop
 
-def shot_groups(rows,start,end):
+def shot_groups(rows,start,end,pace):
+    shortest,target={'hold':(2.8,6.2),'balanced':(1.55,3.8),'detail':(1.15,2.5)}[pace]
     lo=start;part=[]
     for j,(a,b,t) in enumerate(rows):
         part.append(t)
         if j+1==len(rows):break
         next_a,next_b,next_t=rows[j+1]
         boundary=round((b+next_a)*FPS/2000)
-        if boundary-lo<1.55*FPS or end-boundary<1.45*FPS:continue
-        if next_t.startswith('[') or (next_b/1000*FPS-lo<3.8*FPS and '?' not in t):continue
+        if boundary-lo<shortest*FPS or end-boundary<shortest*FPS:continue
+        if next_t.startswith('[') or (next_b/1000*FPS-lo<target*FPS and '?' not in t):continue
         yield lo-start,boundary-start,part
         lo=boundary;part=[]
     yield lo-start,end-start,part
 
-CHOICES={
- 'plant':('push-near','iris-east','dust-low','lean-soft','rings-plain','thread','Hide the clue in an ordinary action. Leave its purpose unexplained.'),
- 'trace':('track-far','tear-east','dust-low','step-right','nodes-plain','paper','Follow the handoff. End on the next object at the same screen position.'),
- 'witness':('drift-far','fold-west','shadow-low','nod-soft','pulse-plain','03','Let the witness notice first. Hold the silhouette through the breath.'),
- 'scale':('pull-near','slats-south','speed-low','lean-left','bars-plain','pencil','Open from a detail into the real scale. Check the units against the source.'),
- 'turn':('punch-near','split-west','rays-ivory','recoil-soft','chain-plain','boom','Break the established direction on the contradiction. Stop the background movement.'),
- 'question':('crane-far','shutter-north','leak-red','lean-late','mesh-plain','click','Crop out the answer. Let a moving shadow point to the missing piece.'),
- 'echo':('arc-far','tear-west','rain-low','rise-late','orbit-plain','swish','Revisit the opening angle. Change one detail that contradicts it.'),
- 'answer':('pull-far','iris-east','dust-ivory','nod-late','rings-plain',None,'Repeat the opening geometry and let the clue resolve in silence.')
-}
+def detail_groups(group):
+    """Place extra reaction or material inserts inside long spoken phrases."""
+    for a,b,parts in group:
+        count=max(1,round((b-a)/(2.45*FPS)))
+        for i in range(count):
+            left=a+round((b-a)*i/count)
+            right=a+round((b-a)*(i+1)/count)
+            yield left,right,parts
+
 def choose(t,j,count,motif):
     text=t.lower()
     if j==0:return 'plant'
@@ -111,23 +119,24 @@ def caption(subject):
 
 def write_json(path,x):path.write_text(json.dumps(x,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
 
-def project(folder,start,end,rows,beats,voice,gain):
+def project(folder,start,end,rows,beats,voice,gain,score):
     for sub in ('plates','voice','foley'):(folder/sub).mkdir(parents=True)
     src=['"""Timing study. Replace symbolic marks with directed compositions. Local time per shot."""',
-         'from rt import motion','from rt.core import FPS','from rt.press import finish','from pathlib import Path',
-         'LOCAL_EDITS=True','def art(key):','    return [key] if (Path(__file__).parent/"plates"/(key+".png")).is_file() else []',
+         'from rt import motion, direction, printshop','from rt.press import finish','from pathlib import Path',
+         'SHARED_INPUTS=[Path(direction.__file__)]',
+         'LOCAL_EDITS=True','def art(key):','    return direction.layers(Path(__file__).parent,key)',
          'SHOTS=[']
-    events=[];notes=[]
+    events=bed_events(score,(end-start)/FPS);notes=[]
     for beat in beats:
         a,b=beat['frames'];key=beat['key']
         src.append(f'    ({key!r}, {a}, {b}, art({key!r})),')
-        notes.append(f"**{key} · {a/FPS:.2f}s · {beat['role']}**  \n{beat['line']}  \n{beat['direction']}  \nPlate suggestion — {beat['subject']}")
+        notes.append(f"**{key} · {a/FPS:.2f}s · {beat['role']}**  \n{beat['line']}  \n{beat['direction']}  \nAlternative — {beat['alternate']}  \nArt — {beat['subject']} · {beat['colors']} · {beat['layout']}")
         if beat['cue']:events.append(beat['cue'])
     src+= [']','MOMENTS=motion.moments(SHOTS)']
     for beat in beats:
         key=beat['key']
-        opts={k:beat[k] for k in ['role','label','move','reveal','atmosphere','actor','diagram']}
-        src.extend(['',f'def {key}(d,shot,q):',f'    motion.study(d,shot,q,**{opts!r})'])
+        opts={k:beat[k] for k in ['layout','label','move','reveal','overlay','diagram','colors','gesture']}
+        src.extend(['',f'def {key}(d,shot,q):',f'    direction.board_scene(d,shot,q,**{opts!r})'])
     src+=['','CAMERAS={fn.__name__:[fn] for fn in ['+', '.join(b['key'] for b in beats)+']}',
           'def draw(d,_,shot,i):','    CAMERAS[shot["kind"]][0](d,shot,i/max(1,shot["frames"]-1))','    finish(d)']
     (folder/'film.py').write_text('\n'.join(src)+'\n',encoding='utf8')
@@ -153,12 +162,17 @@ def plan(args):
         if not np.isfinite(peak) or peak<.0001:raise ValueError('Empty or invalid narration')
         gain=10**(-4/20)/peak
     sheets=list(partition(lines,n,args.chapter))
-    groups=[list(shot_groups(rows,a,b)) for a,b,rows in sheets]
+    groups=[list(shot_groups(rows,a,b,args.pace)) for a,b,rows in sheets]
+    if args.pace=='detail':groups=[list(detail_groups(g)) for g in groups]
+    film=treatment(' '.join(line for _,_,line in lines),args.treatment)
+    primary,secondary,default_music,_,_=TREATMENTS[film]
+    score=default_music if args.score=='auto' else args.score
+    recent=[]
     count=sum(map(len,groups))
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
     write_json(out/'direction.json',context())
-    j=0;chapters=[];last=None
+    j=0;chapters=[];last=None;last_hit=None
     for ci,((start,end,rows),group) in enumerate(zip(sheets,groups),1):
         beats=[]
         for a,b,parts in group:
@@ -167,22 +181,21 @@ def plan(args):
             role=choose(spoken,j,count,args.motif)
             if role==last and role not in ('answer','plant'):role='trace' if role!='trace' else 'witness'
             last=role
-            move,transition,air,actor,diagram,fx,why=CHOICES[role]
+            choice=propose(spoken,role,j,recent,film,args.variation)
+            choice['overlay']=choice.pop('effect')
+            choice['colors']=args.palette or (secondary if role in ('turn','answer','echo') else primary)
+            choice['diagram']=['orbit','gear','nodes','pulse','mesh','rings'][j%6]+'-plain'
             key=f's{j+1:04}'
             subject=args.motif if role in ('plant','answer','echo') else spoken
-            cue=None
-            if fx and (role!='witness' or j%2) and not (role=='trace' and j%3):
-                cue=dict(file=fx,at=round((a+min(7,(b-a)//3))/FPS,4),db=-21 if role=='turn' else -26)
-                if fx=='boom':cue.update(sync=.082)
-                if fx=='paper':cue.update(trim=[1.67,2.79],sync=2.197)
-                if fx=='thread':cue.update(sync=.436)
-            beats.append(dict(key=key,frames=[a,b],role=role,line=t,subject=subject,direction=why,
-                label=caption(subject),move=move,reveal=transition,
-                atmosphere=air,actor=actor,diagram=diagram,cue=cue))
+            cue=contact(spoken,choice['reveal'],role,round((a+min(7,(b-a)//3))/FPS,4))
+            if cue and cue['file']==last_hit:cue=None
+            last_hit=cue and cue['file']
+            beats.append(dict(key=key,frames=[a,b],role=role,line=t,subject=subject,
+                label=caption(subject),cue=cue,**choice))
             j+=1
         name=f'ch{ci:03}'
-        project(out/name,start,end,rows,beats,args.voice,gain)
+        project(out/name,start,end,rows,beats,args.voice,gain,score)
         chapters.append(dict(folder=name,frame=start,frames=end-start,beats=beats))
-    summary=dict(timing=timing,voice=bool(args.voice),motif=args.motif,frames=n,seconds=n/FPS,shots=count)
+    summary=dict(treatment=film,score=score,pace=args.pace,variation=args.variation,timing=timing,voice=bool(args.voice),motif=args.motif,frames=n,seconds=n/FPS,shots=count)
     write_json(out/'plan.json',dict(**summary,chapters=chapters))
     print(json.dumps(dict(**summary,chapters=len(chapters),folder=str(out)),indent=2))

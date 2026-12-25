@@ -32,7 +32,7 @@ def main():
     assemble.set_defaults(dispatch=join_chapters)
     new=cmd.add_parser('new')
     new.add_argument('folder',type=Path)
-    new.add_argument('--from',dest='template',choices=['starter','reply','downline'],default='starter')
+    new.add_argument('--from',dest='template',choices=['starter','reply','downline','tide'],default='starter')
     for op in ('board','draft','render','mix','verify'):
         q=cmd.add_parser(op)
         q.add_argument('--project',type=Path,default=ASSETS)
@@ -66,7 +66,7 @@ def main():
         src=ASSETS if args.template=='reply' else ASSETS/args.template
         for name in ('film.py','mix.json','story.md'):
             shutil.copyfile(src/name,out/name)
-        if args.template=='reply':
+        if args.template in ('reply','tide'):
             for sub in ('plates','voice'):
                 shutil.copytree(src/sub,out/sub,dirs_exist_ok=True)
         elif args.template=='downline':

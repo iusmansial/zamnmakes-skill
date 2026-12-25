@@ -1230,5 +1230,157 @@
  "rain-bicycle": [
   "Bicycle bell",
   "Rain"
+ ],
+ "score-tide": [
+  "A Thousand Miles · family / wonder",
+  "Score"
+ ],
+ "score-current": [
+  "New Matter · science / technology",
+  "Score"
+ ],
+ "score-bulletin": [
+  "Daybreak · news / reporting",
+  "Score"
+ ],
+ "score-mischief": [
+  "Pocket Tricks · playful / comedy",
+  "Score"
+ ],
+ "score-lantern": [
+  "Lanterns · hopeful ending / rock",
+  "Score"
+ ],
+ "score-ink": [
+  "Blue Ledger · history / waltz",
+  "Score"
+ ],
+ "score-dusk": [
+  "Letters Home · grief / strings",
+  "Score"
+ ],
+ "score-fault": [
+  "Fault Line · mystery / tension",
+  "Score"
+ ],
+ "score-pond": [
+  "Still Water · nature / reflection",
+  "Score"
+ ],
+ "score-relay": [
+  "Overtake · action / engineering",
+  "Score"
+ ],
+ "score-saffron": [
+  "Saffron · travel / cooking",
+  "Score"
+ ],
+ "score-strata": [
+  "Strata · scale / space",
+  "Score"
+ ],
+ "scene-brush": [
+  "Wet brush on paper",
+  "Cinema"
+ ],
+ "scene-shore": [
+  "Foam on pebbles",
+  "Cinema"
+ ],
+ "scene-deep": [
+  "Underwater drift",
+  "Cinema"
+ ],
+ "scene-lid": [
+  "Paint tin pop",
+  "Cinema"
+ ],
+ "scene-projector": [
+  "Projector motor",
+  "Cinema"
+ ],
+ "scene-filmstop": [
+  "Reel brake",
+  "Cinema"
+ ],
+ "scene-camera": [
+  "Shutter and winding",
+  "Cinema"
+ ],
+ "scene-pass": [
+  "Feather pass",
+  "Cinema"
+ ],
+ "scene-reverse": [
+  "Reverse cymbal",
+  "Cinema"
+ ],
+ "scene-sub": [
+  "Low impact",
+  "Cinema"
+ ],
+ "scene-crowd": [
+  "Cafe murmur",
+  "Cinema"
+ ],
+ "scene-train": [
+  "Train approach",
+  "Cinema"
+ ],
+ "scene-glass": [
+  "Crystal ring",
+  "Cinema"
+ ],
+ "scene-pigeons": [
+  "Wing flutter",
+  "Cinema"
+ ],
+ "prop-chop": [
+  "Chop",
+  "Props"
+ ],
+ "prop-handle-coins": [
+  "Handle coins",
+  "Props"
+ ],
+ "prop-book-open": [
+  "Book open",
+  "Props"
+ ],
+ "prop-book-place-1": [
+  "Book place 1",
+  "Props"
+ ],
+ "prop-drop-leather": [
+  "Drop leather",
+  "Props"
+ ],
+ "prop-metal-pot-1": [
+  "Metal pot 1",
+  "Props"
+ ],
+ "prop-footstep-3": [
+  "Footstep 3",
+  "Props"
+ ],
+ "prop-metal-latch": [
+  "Metal latch",
+  "Props"
+ ],
+ "prop-low-three-tone": [
+  "Low three tone",
+  "Digital"
+ ],
+ "prop-power-up-4": [
+  "Power up 4",
+  "Digital"
+ ],
+ "prop-phaser-down-1": [
+  "Phaser down 1",
+  "Digital"
+ ],
+ "prop-phase-jump-1": [
+  "Phase jump 1",
+  "Digital"
  ]
 }

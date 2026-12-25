@@ -4,8 +4,33 @@ from rt.core import ASSETS
 from rt.draw import Stage
 from rt.press import cut, INK, IVORY, RED, thread
 import json,skia as sk
+from rt import printshop
+from rt.draw import grad
+BANK = {**printshop.BANK, **fx.BANK}
+
+def colour_sample(d,kind,name,q):
+    ink,paper,signal,teal,gold,shadow=printshop.palette('lagoon')
+    def whale():
+        cut(d,ASSETS/'tide/plates/whale.png',810,490,1190,shadow=12)
+    def sea():
+        d.rect(0,0,1600,900,grad(300,0,950,930,teal,shadow,ink))
+        d.dot(1060,332,290,gold)
+        if kind=='action':
+            with printshop.action(d,name,q):whale()
+        else:whale()
+    if kind=='transition':
+        d.rect(0,0,1600,900,signal)
+        d.dot(1060,333,315,paper)
+        cut(d,ASSETS/'tide/plates/mesa.png',800,694,1680)
+        printshop.transition(d,name,q,sea,edge=paper)
+    else:
+        sea()
+        if kind=='effect':printshop.effect(d,name,q)
+
 
 def paint(d,kind,name,q):
+    if kind in printshop.BANK:
+        return colour_sample(d,kind,name,q)
     d.rect(0,0,1600,900,IVORY)
     def composition():
         d.rect(-600,-600,2800,2100,IVORY)
@@ -30,12 +55,13 @@ def paint(d,kind,name,q):
         composition()
         if kind=='atmosphere':fx.atmosphere(d,name,q)
 
-def build():
+def build(only_new=False):
     dest=ASSETS/'motion';dest.mkdir(exist_ok=True)
     w,h=224,126
     d=Stage(w,h)
     strip=Stage(w*4,h*3)
-    for kind,variants in fx.BANK.items():
+    for kind,variants in BANK.items():
+        if only_new and kind not in printshop.BANK:continue
         for name in variants:
             for i in range(12):
                 paint(d,kind,name,i/11)
@@ -43,5 +69,9 @@ def build():
                 strip.pix[y:y+h,x:x+w]=d.pix
             sk.Image.fromarray(strip.pix,colorType=sk.kBGRA_8888_ColorType).save(str(dest/(kind+'-'+name+'.jpg')),sk.kJPEG,83)
         print(kind,len(variants),flush=True)
-    (dest/'index.js').write_text('const BANK='+json.dumps({k:list(v) for k,v in fx.BANK.items()})+';\n')
-if __name__=='__main__':build()
+    (dest/'index.js').write_text('const BANK='+json.dumps({k:list(v) for k,v in BANK.items()})+';\n')
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--colour-only',action='store_true')
+    build(parser.parse_args().colour_only)

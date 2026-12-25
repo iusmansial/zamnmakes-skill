@@ -6,7 +6,7 @@ from rt.draw import Stage
 from rt.chapters import cues
 from rt.audio import mix
 from rt.picture import episode,render
-from gallery import paint
+from gallery import paint, BANK
 
 class Studio(unittest.TestCase):
     def test_thermal_gate(self):
@@ -23,9 +23,9 @@ class Studio(unittest.TestCase):
         self.assertEqual([len(x) for x in motion.BANK.values()],[30,40,30,25,40,25])
         from rt.core import checksum
         thumbs=list((ASSETS/"motion").glob("*.jpg"))
-        self.assertEqual(len(set(map(checksum,thumbs))),190)
+        self.assertEqual(len(set(map(checksum,thumbs))),242)
         d=Stage(160,90)
-        for section,names in motion.BANK.items():
+        for section,names in BANK.items():
             for key in names:
                 with self.subTest(section=section, key=key):
                     top=d.c.getSaveCount()
@@ -104,6 +104,42 @@ class Studio(unittest.TestCase):
             base=dest/'ch001';src=base/'film.py';pic=folder/'preview.mp4'
             first=render(episode(base),base,pic,160)
             self.assertGreater(first['rebuilt'],1)
-            src.write_text(src.read_text().replace('push-near','crane-far',1))
+            move=load(dest/'plan.json')['chapters'][0]['beats'][0]['move']
+            src.write_text(src.read_text().replace(move,'push-reverse',1))
             self.assertEqual(render(episode(base),base,pic,160)['rebuilt'],1)
             self.assertEqual(render(episode(base),base,pic,160)['rebuilt'],0)
+
+    def test_colour_direction(self):
+        from rt.direction import TREATMENTS,bed_events,contact
+        from rt.printshop import PALETTES
+        self.assertEqual(len(PALETTES),12)
+        self.assertEqual(len({v[2] for v in TREATMENTS.values()}),12)
+        for a,b,key,*_ in TREATMENTS.values():
+            self.assertIn(a,PALETTES)
+            self.assertIn(b,PALETTES)
+            events=bed_events(key,67)
+            duration=sf.info(ASSETS/'foley'/('score-'+key+'.wav')).duration
+            self.assertAlmostEqual(events[-1]['at']+events[-1]['trim'][1],67)
+            self.assertTrue(all(e['trim'][1]<=duration+.0001 for e in events))
+        self.assertEqual(contact('A door opens','cut','plant',0)['file'],'prop-metal-latch')
+        with tempfile.TemporaryDirectory() as w:
+            base=Path(w);text=base/'story.txt'
+            text.write_text('A camera follows a bird toward the sea. A whale rises under the water. '*10)
+            choices=[]
+            for i,v in enumerate([0,0,3]):
+                root=base/str(i)
+                cli('plan',text,'--seconds','60','--motif','feather','--pace','detail','--out',root,
+                    '--variation',str(v),'--palette','marine','--score','pond')
+                plan=load(root/'plan.json')
+                beats=plan['chapters'][0]['beats']
+                self.assertGreater(len(beats),12)
+                self.assertEqual(plan['score'],'pond')
+                self.assertEqual(plan['treatment'],'natural')
+                self.assertTrue(all(b['colors']=='marine' and b['alternate'] for b in beats))
+                self.assertGreater(len({b['layout'] for b in beats}),4)
+                choices.append(beats)
+            self.assertEqual(choices[0],choices[1])
+            self.assertNotEqual(choices[0],choices[2])
+            self.assertEqual([b['frames'] for b in choices[0]],[b['frames'] for b in choices[2]])
+            cli('new',base/'copy','--from','tide')
+            self.assertTrue((base/'copy'/'plates'/'whale.png').is_file())

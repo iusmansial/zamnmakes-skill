@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Red Thread Studio / 03</title>
+<title>Red Thread Studio / 04</title>
 <style>
 @font-face{font-family:Manrope;src:url(assets/Manrope.ttf)}
 *{box-sizing:border-box}
@@ -18,10 +18,18 @@ h1,h2,p{margin:0}h1{font-size:clamp(76px,10.1vw,148px);line-height:.92;letter-sp
 h1 em{color:var(--red);font-style:normal}
 section p{margin-top:23px;font-size:clamp(16px,1.58vw,22px);font-weight:630;max-width:50%;letter-spacing:-.025em}
 .art{position:absolute;right:0;bottom:0;top:0;width:54%;overflow:hidden;z-index:-1}
-.art:before{content:'';position:absolute;background:var(--red);border-radius:100%;aspect-ratio:1;width:62%;right:8%;top:9%}
-.art img{position:absolute;bottom:-15%;height:104%;right:13%;object-fit:contain;width:70%}
-.art img:first-child{opacity:.24;bottom:-40%;width:116%;right:-15%}
-.art svg{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+.art:before{content:'';position:absolute;inset:6% 5% auto auto;width:63%;aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,#ffd26d 12%,#ff7650 48%,#cf3430 100%)}
+.art img{position:absolute;width:99%;height:95%;left:0;top:7%;object-fit:contain;transform:rotate(-8deg)}
+video{display:block;width:100%;background:#112743;aspect-ratio:16/9}
+audio{display:block;width:100%;margin:15px 0 8px}
+.screening{display:grid;grid-template-columns:1.35fr 1fr;gap:4%;margin:38px 0 12px;padding-bottom:38px;border-bottom:2px solid}
+select{display:block;width:100%;font:650 16px Manrope,sans-serif;padding:10px 6px;border:1px solid;background:none;color:inherit}
+.inks{display:flex;gap:3px;margin:13px 0;min-height:32px}
+.inks i{flex:1;display:block;border:1px solid #1112}
+#option{display:block;margin-top:13px;font-size:13px;overflow-wrap:anywhere}
+#stage{font-weight:600;margin:15px 0}
+.screening p{font-size:15px}
+.screening label{margin:16px 0 6px}
 nav{gap:0;border-block:2px solid}
 nav a{padding:17px 20px 19px 0;text-decoration:none;flex:1;min-width:164px;font-size:clamp(20px,1.8vw,29px);font-weight:800;letter-spacing:-.05em}
 nav span{display:block;margin-bottom:6px;font-size:11px}
@@ -41,24 +49,61 @@ button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 input{accent-color:var(--red);width:100%}label{display:block;margin-bottom:12px}
 .foot{border-top:2px solid;border-bottom:0;font-size:12px;padding:16px 0}
 @media(max-width:840px){
-nav a{flex-basis:50%}article,.calc{display:block}article>div,.calc div{margin-bottom:25px}
-h1{font-size:13vw}.art{width:49%;right:-5%}.art img{height:90%;right:7%;width:91%;object-position:bottom}
+nav a{flex-basis:50%}article,.calc,.screening{display:block}.screening>div+div{padding-top:25px}article>div,.calc div{margin-bottom:25px}
+h1{font-size:13vw}.art{width:49%;right:-5%}.art img{height:85%;left:3%;top:18%}
 .art:before{top:auto;bottom:14%;width:83%}.art svg{display:none}header,.foot{gap:8px}section p{max-width:60%;font-size:15px}}
 </style></head><body>
-<header><strong>Red Thread Studio</strong><span>Edition 03 &nbsp; / &nbsp; Local production</span></header>
+<header><strong>Red Thread Studio</strong><span>Edition 04 &nbsp; / &nbsp; Local production</span></header>
 <section>
-<div class="art" aria-hidden="true"><img src="assets/plates/roofs.png" alt=""><img src="assets/plates/witness.png" alt="">
-<svg viewBox="0 0 600 480" preserveAspectRatio="none"><path d="M42 353Q233 452 330 297T620 309" stroke="#e33221" stroke-width="4" fill="none"/><circle cx="42" cy="353" r="7" fill="#e33221"/></svg></div>
+<div class="art" aria-hidden="true"><img src="assets/tide/plates/whale.png" alt=""></div>
 <h1>Red Thread<br><em>Studio</em></h1>
-<p>Build a film around a clue. Carry it through the cut with light, motion and sound.</p></section>
+<p>Cut paper into worlds. Give each story its own colour, movement and sound.</p></section>
 <nav>
-<a href="assets/motion/index.html"><span>01 / 190 presets</span>Motion library <b>↗</b></a>
-<a href="assets/foley/index.html"><span>02 / 324 effects</span>Sound library <b>↗</b></a>
+<a href="assets/motion/index.html"><span>01 / 242 presets</span>Motion library <b>↗</b></a>
+<a href="assets/foley/index.html"><span>02 / 350 effects + 13 scores</span>Sound library <b>↗</b></a>
 <a href="assets/cut.html"><span>03 / Paper layers</span>Cutout table <b>↗</b></a>
 <a href="references/studio.md"><span>04 / Workflow</span>Studio guide <b>↗</b></a>
 </nav>
+<div class="screening">
+<div>
+<video controls playsinline preload="none" poster="references/showcase/tide-poster.jpg" src="references/showcase/tide.mp4" aria-label="A Thousand Miles, a twenty second short"></video>
+<div class="row"><span>01 / A Thousand Miles</span><span>00:20 · stereo</span></div>
+<p><a href="assets/tide/story.md">Script &amp; credits</a> &nbsp; <a href="assets/tide/film.py">Cameras</a> &nbsp; <a href="assets/tide/mix.json">Cue sheet</a> &nbsp; <a href="assets/tide/voice/captions.srt">Captions</a></p>
+</div>
+<div><small>Direction &nbsp; / &nbsp; 12 studies</small>
+<h2>Pick a mood</h2>
+<label for="genre">Story and music</label><select id="genre"></select>
+<audio controls preload="none" aria-label="Selected music cue"></audio>
+<label for="colour">Opening inks</label><select id="colour"></select>
+<div class="inks" aria-label="Six ink swatches"></div>
+<p id="stage" aria-live="polite"></p>
+<code id="option"></code>
+</div></div>
+<script>
+const studies=[{"name": "report", "colors": "news", "to": "brass", "score": "bulletin", "title": "Daybreak · news / reporting", "idea": "Start where the decision lands. Cut from a dated document to a street-level consequence."}, {"name": "science", "colors": "arctic", "to": "lagoon", "score": "current", "title": "New Matter · science / technology", "idea": "Separate the working parts. Run the mechanism once slowly and replay at the scale of the consequence."}, {"name": "archive", "colors": "brass", "to": "clay", "score": "ink", "title": "Blue Ledger · history / waltz", "idea": "Register two dates in the same frame. Let a detail in the older plate survive the change of era."}, {"name": "journey", "colors": "mesa", "to": "lagoon", "score": "saffron", "title": "Saffron · travel / cooking", "idea": "Pass close to a foreground landmark and emerge at the destination. Preserve the direction of travel."}, {"name": "memory", "colors": "fig", "to": "mesa", "score": "tide", "title": "A Thousand Miles · family / wonder", "idea": "Stage a small gesture at child height. Return with an adult understanding of the same space."}, {"name": "natural", "colors": "orchard", "to": "marine", "score": "pond", "title": "Still Water · nature / reflection", "idea": "Follow the movement of one living thing into a wider habitat. Restore its scale against a landmark."}, {"name": "mystery", "colors": "violet", "to": "brass", "score": "fault", "title": "Fault Line · mystery / tension", "idea": "Hold two plausible causes in separate planes. Move the obstruction only when the evidence changes."}, {"name": "scale", "colors": "marine", "to": "afterhours", "score": "strata", "title": "Strata · scale / space", "idea": "Anchor a familiar size, pull out in steps, then return to the spectator. Mark any change in units."}, {"name": "sport", "colors": "afterhours", "to": "news", "score": "relay", "title": "Overtake · action / engineering", "idea": "Hold the moving subject steady and let foreground markers accelerate. Cut on impact to the result."}, {"name": "play", "colors": "lagoon", "to": "fig", "score": "mischief", "title": "Pocket Tricks · playful / comedy", "idea": "Give the viewer time to predict the next movement. Delay the third repetition and change its direction."}, {"name": "loss", "colors": "clay", "to": "arctic", "score": "dusk", "title": "Letters Home · grief / strings", "idea": "Build the original space first. On the return let an absence interrupt a familiar action."}, {"name": "change", "colors": "afterhours", "to": "orchard", "score": "lantern", "title": "Lanterns · hopeful ending / rock", "idea": "Seed the earlier constraint in the foreground. Repeat the action after the change and let it succeed."}],inks={"lagoon": "112743 FEEFCF F85B47 10BEB9 FFD26D 164E77", "mesa": "341C3C FFE6B6 E94827 218F96 FFB734 944053", "orchard": "173E36 FEF0C5 EA493E 6BA451 FBB64B 215D4C", "violet": "21163D F5DBEB FF685B 7065CB F5D24C 423B84", "arctic": "102746 E2F2EC FF7044 46AFC4 F3BD56 33619C", "brass": "2D2924 F6E5BD C54024 3E7476 DE9F36 674140", "afterhours": "09172D FFF0D3 F84086 20D6B6 FFD660 393676", "clay": "321C23 FADEC4 BF4025 809050 E8A053 6A3045", "marine": "061633 EAF7E6 FF724F 14CFD3 FFE083 095693", "news": "121E30 F7EBCF ED432F 1475AC FFD553 253D5D", "carbon": "151414 F3E6CA ED3222 151414 F3E6CA 151414", "fig": "291C3B F5DBC3 BE365F 5B8F85 F5AB56 643562"};
+const genre=document.getElementById('genre'),colour=document.getElementById('colour');
+const screen=document.querySelector('video'),bed=document.querySelector('audio');
+screen.onplay=()=>bed.pause();
+bed.onplay=()=>screen.pause();
+for(const [i,g] of studies.entries()) genre.add(new Option(g.name.toUpperCase()+' / '+g.title,i));
+for(const name of Object.keys(inks))colour.add(new Option(name[0].toUpperCase()+name.slice(1),name));
+function paletteStudy(){
+ const g=studies[genre.value], name=colour.value;
+ document.querySelector('.inks').replaceChildren(...inks[name].split(' ').map(col=>{
+   const e=document.createElement('i');e.title='#'+col;e.style.backgroundColor=e.title;return e;
+ }));
+ document.getElementById('option').textContent='--treatment '+g.name+' --score '+g.score+(name===g.colors?'':' --palette '+name);
+ document.getElementById('stage').textContent=g.idea+' '+(name===g.colors?'Second palette · '+g.to:'Locked palette · '+name);
+}
+genre.onchange=()=>{
+ const g=studies[genre.value];
+ bed.src='assets/foley/score-'+g.score+'.wav';colour.value=g.colors;paletteStudy();
+};
+colour.onchange=paletteStudy;
+genre.value=studies.findIndex(g=>g.name==='memory');genre.onchange();
+</script>
 <article>
-<div><small>Performance &nbsp; / &nbsp; 01:00 · 18 shots</small>
+<div><small>Earlier benchmark &nbsp; / &nbsp; 01:00 · 18 shots</small>
 <h2>Twelve Seconds of Rain</h2>
 <p>Both editions produced the identical Full HD master. The Intel video engine saved time checking each frame and making a smaller viewing copy. Drawing the 1,800 frames took about the same time.</p>
 <a href="references/benchmark.md">Read the test conditions</a> &nbsp; <a href="references/benchmark.json">Raw data</a></div>
@@ -71,7 +116,7 @@ h1{font-size:13vw}.art{width:49%;right:-5%}.art img{height:90%;right:7%;width:91
 <label for="minutes">Similar film &nbsp; / &nbsp; <strong id="duration"></strong> minutes</label>
 <input id="minutes" type="range" min="1" max="20" value="11">
 </div><div><output id="estimate"></output>
-A straight projection for rendering and verification. Budget separately for writing, art, voice, revisions, final assembly and extra cooling.</div></div>
+A projection from the v3 Rain benchmark. Scene complexity changes render time. Budget separately for writing, art, voice, revisions, final assembly and extra cooling.</div></div>
 <div class="foot"><span>02 + 04 &nbsp; / &nbsp; Photographic cutouts &amp; screen print</span>
 <a href="references/the-reply.mp4">Watch The Reply ↗</a>
 <a href="README.md">Setup ↗</a></div>
