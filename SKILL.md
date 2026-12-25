@@ -1,33 +1,36 @@
 ---
 name: red-thread
-description: Direct and render cinematic paper-cut films with story-specific colour, layered motion, a consistent narrator and synchronized sound. Use for a short, documentary, explainer, trailer, fiction, long-form chapter edit, Red Thread or 02 + 04 style, or a revision of this studio's direction.
+version: 6.0.0
+description: Direct and render multi-plane 3D risograph paper-cut films with printshop optics, audio-reactive VFX, non-linear editing, declarative story.json, native voice/score, pre-vision QA, and dual delivery. Use for shorts, explainers, docs, trailers, fiction, or Red Thread / 02+04 cinema.
 ---
 
-# Red Thread Studio 4
+# Red Thread Studio 6 — 3D Risograph Paper-Cut Cinema
 
-Work from this directory. Read the [setup](README.md) once, run `uv run --frozen python scripts/direct.py brief` and look at the [colour reel](references/showcase/tide.jpg). The current brief and the creator's latest request lead. Use [the colour guide](references/colour.md) for visual planning or [the studio guide](references/studio.md) for long edits. Open only the current chapter and the adjacent handoff. Keep the full catalogues and media on disk.
+Run commands from this skill dir via `uv run --frozen python scripts/direct.py <cmd>` (`direct.py` below). Start with `direct.py brief`. Keep new work in a separate project folder outside this checkout.
 
-## Choose the idea before the effect
+## Visual Identity (Non-Negotiable)
+Preserve **02** photographic halftone paper-cutouts + **04** Swiss risograph screen-print geometry, tactile paper stock (`grade.printshop_finish` / `press.finish`), and story-specific 6-ink palettes (`rt.printshop.palette`) staged across 3–5 3D shadowbox planes (`z=0.25` sky to `z=1.45` open-center foreground frames).
 
-1. Ask together for any essential missing topic, angle, audience or duration. If given creative freedom, choose and proceed. For a revision keep the approved facts, narrator, art and timing unless the request changes them.
-2. Write the promise in one sentence. Identify what the audience thinks at the opening, what they can discover on their own, and what the final image leaves them feeling. For reporting, check primary sources and save dates, URLs, permissions and reconstruction notes. Label illustrative scenes honestly.
-3. Sketch three **different ways of seeing** the subject. Try a character's physical action, a change of scale, and a surprising relationship between two places or moments. Pick the clearest and most surprising. Invent one animation or transition that would make little sense in another story. The included films demonstrate craft. Let their actual props stay in those films.
-4. Plan the soundtrack and visuals on the same clock. Set the action, point of focus, colour change, motion, cut and sound for each beat in the project's story.md. Vary the density with the story. Add reaction shots, short inserts or an uninterrupted reveal wherever they earn attention. There is no required shot count or quota of effects.
+## Golden Workflow
+| Stage | Command | Outcome |
+| --- | --- | --- |
+| 1. Init | `direct.py new ../story --from v6-diorama` | Workspace: `story.json`, `film.py`, `mix.json`, `plates/`, `voice/`, `foley/` |
+| 2. Find | `direct.py find "<query>" [--kind ...]` | Search 363 audio clips, palettes, presets & APIs in <200 tok |
+| 3. Media | `direct.py align raw.wav --project ../story --target 180 --script s.txt --update-mix` · `direct.py isolate raw/ ../story/plates/` | 1.0x 48 kHz voice + SRT + reveal pauses; `#FFFFFF` alpha cutouts (`--frame` for 16:9 FG) |
+| 4. Author | Write compact `story.json` -> `direct.py compose --project ../story` | 80–150L spec compiles to editable `film.py` + `mix.json` (`custom_shots.py` escapes) |
+| 5. CPU QA | `direct.py check --project ../story && direct.py qa --project ../story` | Pre-flight deps/trims + <2s telemetry (halos, eyeline, save-stack, contrast, 3-act arc) |
+| 6. Visual | `direct.py board --project ../story --labels` (`--shot S1 --guides` on edits) | Inspect `build/board.jpg`; patch via `direct.py patch --project ../story --shot S1 --set ...` |
+| 7. Export | `direct.py render --project ../story --stems --compact && direct.py verify --project ../story` | 1080p master (`-16 LUFS`, `<= -2 dBTP`, `0.0s` drift) + 720p `<8 MB` `compact.mp4` + `poster.jpg` + `film.srt` |
 
-## Direct the image
+## On-Demand Micro-Cheatsheets (Progressive Disclosure)
+Fetch concise topic cards (150–380 tok) instead of reading references or `scripts/rt/*.py`:
+- **Look/VFX**: `cheat diorama` · `cheat cinema` · `cheat type` · `cheat grade` · `cheat vfx` · `cheat palettes`
+- **Edit/Audio**: `cheat edit` · `cheat composer` · `cheat audio` · `cheat isolate`
+- **Ops/QA**: `cheat workflow` · `cheat qa` · `cheat cli` · `direct.py inspect --project ../story`
+- Deep docs (optional): [v6-system](references/v6-system.md), [v5-cinema](references/v5-cinema.md), [colour](references/colour.md), [render](references/render.md), [studio](references/studio.md).
 
-Keep the **02** photographic texture, fine scissor edge and human detail. Use **04** screen-print mass, strong silhouettes and space to explain a consequence. Pick inks for this story and change one relationship when meaning changes. Guide attention with size, contrast and motion as well as colour. A literal thread, eye, diagram or red accent needs a reason in this scene. The three-ink prompt in style.json belongs to the classic reference only.
-
-Use your own host's available image tools, licensed materials or original illustration. Prepare independent transparent plates and record provenance. Draw geometry, lighting, shadows, type, mechanisms and particles in code. Stage a foreground obstruction, main action and distant reference when depth helps. Keep anatomy, contact points, perspective and scale believable. Combine a large move with smaller secondary motion, then give the viewer a clean hold. Bridge cuts with a gesture, shape, material, sound or change of viewpoint. Sometimes cut directly.
-
-## Direct the ear
-
-Write for one listener. Read it aloud. Lock one soothing local voice and audition the emotional turn. Cut words before speeding up speech. Time edits to the actual take and keep a breath on both sides of the discovery. Choose the musical arc by ear from the [listening room](assets/foley/index.html) or bring new licensed music. Give each important contact a specific material, distance and position. Make a sound lead us into a scene. Let a sound disappear when the story turns. Check that every word survives on a phone.
-
-## Produce and review
-
-- Follow [rendering](references/render.md). Start a separate project with `new` or `plan`. For timed work use the edited 48 kHz WAV and aligned SRT. Text plans estimate duration. The generated layouts, keywords, score and gestures are proposals. Replace all placeholders, labels and invented diagrams. Write your own camera functions and sound cues when a better idea occurs. Extend the project first, keeping shared code small.
-- Run `board`, then `draft`. Check the opening, turn and ending together at thumbnail size. Watch muted. Can someone explain the change? Listen without pictures. Is the voice natural and the story clear? Then check sync, edges, physical continuity, caption readability, repeated compositions and music joins. Fix weak beats before final rendering.
-- For longer work keep one performance, direct each chapter and vary the scale and score across chapters. Run one background worker and assemble verified chapters in order. Watch the joins.
-- Run `render --stems` and `verify`. Use `mix` for sound-only changes. Deliver the film, captions for speech and requested extras. Preserve editable sources. Distinguish tested results from planned work.
-- Log enduring preferences with `remember` and a reason. Use `--approved` only for an explicit lasting user decision. Save trials separately. Record an effective technique as a success with its source. Keep the [ledger](references/decisions.jsonl) with the renderer. Check `brief` before handoff.
+## Guardrails
+- **Never read `assets/foley/catalog.js`** (275 KB / ~69k tok) — always query via `direct.py find`.
+- **Native host multimodal tools**: realistic neural TTS (**100% spoken audio at 1.0x**), 3-act score (`pipeline.score_prompt`), 14–16+ `#FFFFFF` plates (`pipeline.cutout_prompt`).
+- **Safe framing**: top-edge FG props `y <= 215` (clear of eyeline `y = 250–430`, `safe_top_prop_y`).
+- **Two-tier QA**: clear `check` + `qa` before `board.jpg`; verify visually before full `render`. Keep `LOCAL_EDITS = True` + `build/reel/` for 1-shot incremental rebuilds.

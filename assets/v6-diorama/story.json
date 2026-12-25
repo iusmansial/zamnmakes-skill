@@ -1,0 +1,72 @@
+{
+  "schema": "red-thread/6",
+  "title": "THE PAPER HORIZON",
+  "fps": 30,
+  "palette": "mesa",
+  "look": {
+    "stock": "cotton",
+    "grain": 0.30,
+    "misreg": 1.4,
+    "act_presets": ["warm_nostalgia", "cool_tension", "cathartic_gold"]
+  },
+  "audio": {
+    "score": {"file": "score-tide", "db": -18.0, "fade_in": 0.6, "fade_out": 1.4},
+    "room_tone": {"file": "wind", "db": -34.0, "bus": "air"}
+  },
+  "shots": [
+    {
+      "id": "opening",
+      "dur": 4.0,
+      "palette": "mesa",
+      "bg": "paper",
+      "cam": {"push": [0.0, 0.22], "pan_x": [-28, 28], "dof": 0.65},
+      "layers": [
+        {"type": "shape", "kind": "dot", "z": "sky", "x": 1120, "y": 290, "r": 240, "col": "highlight"},
+        {"type": "hills", "z": "sky", "y": 560, "amp": 68, "layers": 2},
+        {"type": "grade", "kind": "halftone", "alpha": 0.14},
+        {"type": "grade", "kind": "raking_light", "angle": -35, "light_alpha": 0.16},
+        {"type": "type", "kind": "title_whisper", "text": "THE PAPER HORIZON", "sub": "RED THREAD STUDIO 6", "ink": "ink"}
+      ],
+      "audio": [
+        {"file": "paper", "at": 3.4, "sync": 1.08, "db": -18.0}
+      ],
+      "transition": {"kind": "origami_fold", "dur": 0.65}
+    },
+    {
+      "id": "turn",
+      "dur": 4.5,
+      "palette": "marine",
+      "bg": "ink",
+      "cam": {
+        "keys": [
+          {"q": 0.0, "x": -24, "push": 0.0, "focus_z": 1.35, "dof": 0.75},
+          {"q": 0.5, "x": 0, "push": 0.14, "focus_z": 1.0, "dof": 0.75},
+          {"q": 1.0, "x": 24, "push": 0.22, "focus_z": 0.65, "dof": 0.60}
+        ],
+        "breath": true
+      },
+      "layers": [
+        {"type": "atmo", "name": "light_shafts", "alpha": 0.16},
+        {"type": "atmo", "name": "memory_lanterns", "alpha": 0.72},
+        {"type": "prop", "kind": "page_unfold", "lines": [["Act I — Paper Sky", true], ["Act II — Deep Ink", false]]},
+        {"type": "type", "kind": "counter", "from": 1999, "to": 2026, "corner": "tr", "digits": 4}
+      ],
+      "audio": [
+        {"file": "prop-book-open", "at": 0.35, "sync": 0.018, "db": -19.0, "pan": [-0.3, 0.3]}
+      ],
+      "transition": {"kind": "ink_bleed", "dur": 0.65, "edge": "signal"}
+    },
+    {
+      "id": "closing",
+      "dur": 3.5,
+      "palette": "brass",
+      "bg": "ink",
+      "layers": [
+        {"type": "type", "kind": "closing_lockup", "text": "THE PAPER HORIZON", "sub": "RED THREAD STUDIO 6"}
+      ],
+      "audio": [
+        {"file": "scene-glass", "at": 0.4, "sync": 0.374, "db": -22.0, "echo": 0.22}
+      ]
+    }
+  ]
+}

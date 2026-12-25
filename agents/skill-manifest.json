@@ -1,0 +1,42 @@
+{
+  "schema": "red-thread-skill/6",
+  "name": "red-thread",
+  "version": "6.0.0",
+  "display_name": "Red Thread Studio 6",
+  "entrypoint": "scripts/direct.py",
+  "runner": "uv run --frozen python scripts/direct.py",
+  "skill_router": "SKILL.md",
+  "python": ">=3.11,<3.13",
+  "dependencies": ["av==16.1.0", "skia-python==144.1", "numpy==2.4.6", "soundfile==0.14.0"],
+  "system_tools": ["ffmpeg", "uv"],
+  "identity": {
+    "aesthetic": "02 photographic halftone paper-cutouts + 04 Swiss risograph screen print + 6-ink palettes + tactile paper grain across 3-5 3D shadowbox depth planes",
+    "stage": [1600, 900],
+    "fps": 30,
+    "audio_hz": 48000
+  },
+  "cli_capabilities": {
+    "discovery": ["brief", "cheat", "find", "inspect", "doctor"],
+    "authoring": ["new", "plan", "compose", "patch"],
+    "media_prep": ["align", "isolate"],
+    "qa_preview": ["check", "qa", "board", "draft"],
+    "delivery": ["render", "mix", "poster", "verify", "assemble", "watch"],
+    "operations": ["enqueue", "work", "status", "pause", "resume", "retry", "remember", "package"]
+  },
+  "cheat_topics": [
+    "workflow", "diorama", "cinema", "type", "grade", "vfx",
+    "edit", "composer", "audio", "isolate", "palettes", "qa", "cli"
+  ],
+  "workspace_protocol": {
+    "declarative_spec": "story.json",
+    "compiled_picture": "film.py",
+    "audio_mix": "mix.json",
+    "custom_escapes": "custom_shots.py",
+    "dirs": ["plates/", "voice/", "foley/", "build/"]
+  },
+  "packaging_tiers": {
+    "core": "Scripts, skill router, manifests, font, starter & v6-diorama templates (~1.2 MB)",
+    "standard": "Core + 363 48 kHz foley & score WAVs + cutout tool (~145 MB)",
+    "full": "Complete repository bundle with motion preview strips & demo films (~225 MB)"
+  }
+}

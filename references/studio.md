@@ -1,6 +1,6 @@
-# Red Thread Studio 4
+# Red Thread Studio 5
 
-Keep one story, one recording and one timing reference. Build a long film as a sequence of short chapters. Everything below runs from the skill folder after `uv sync --frozen`. The live checkout is shared between agents. The CPU path runs without an API key or network once the environment is installed.
+Keep one story, one recording and one timing reference. Build a long film as a sequence of short chapters. Everything below runs from the skill folder after `uv sync --frozen`. The live checkout is shared between agents. The CPU path runs without an API key or network once the environment is installed. For multi-plane 3D diorama staging, environment-native voice/score alignment, and visual QA, see [v5-cinema.md](v5-cinema.md).
 
 ## Direct the story
 

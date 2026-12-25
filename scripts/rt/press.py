@@ -24,7 +24,7 @@ def camera(d,x=800,y=450,z=1,roll=0,dx=0,dy=0):
         d.c.translate(-x,-y)
         yield
 
-@lru_cache(22)
+@lru_cache(96)
 def plate(file,width,blur=0,shadow=0,tint=None):
     # Precompose soft shadows, dye and lens blur once. Animate the cached premultiplied plate.
     src=Path(file)

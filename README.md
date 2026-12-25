@@ -1,6 +1,6 @@
-# Red Thread Studio 4
+# Red Thread Studio 6
 
-**A portable filmmaking skill for cinematic cutouts, screen print and sound.** Direct a story with your agent, then render it locally. The same tools can make a quiet family memory, a fast science explainer or a long documentary.
+**Multi-Plane 3D Paper-Cut Cinema, Printshop Optics & Token-Efficient Studio.** Direct a story with your agent using compact declarative `story.json` specs (or direct Python), native host voice/music/cutout art, real risograph printshop optics, audio-reactive VFX, non-linear camera rigs, and deterministic pre-vision QA — rendered locally on CPU with zero new dependencies and 100% backwards compatibility for Studio 4 and Studio 5 projects.
 
 [![Play A Thousand Miles. A girl holds a seashell against an orange desert sky.](references/showcase/tide.webp)](https://raw.githubusercontent.com/iusmansial/zamnmakes-skill/main/references/showcase/tide.mp4)
 
@@ -8,21 +8,23 @@
 
 [Watch with sound](https://raw.githubusercontent.com/iusmansial/zamnmakes-skill/main/references/showcase/tide.mp4) · [Full HD and captions](https://github.com/iusmansial/zamnmakes-skill/releases/tag/v4.0.0) · [Read the script](assets/tide/story.md) · [See the art prompts](assets/tide/art-prompts.json) · [Inspect the cameras](assets/tide/film.py) · [Explore the mix](assets/tide/mix.json)
 
-## What you can change
+## What Studio 6 gives you
 
 | Tool | What it gives you |
 | --- | --- |
-| [Art direction](references/colour.md) | 12 palettes, 12 story treatments, alternate staging for each beat and editable camera functions |
-| [Motion gallery](assets/motion/index.html) | 266 animated previews. Explore 24 procedural illustrations, 20 new transitions, 16 new effects and 16 new prop movements alongside the original 190 presets. |
-| [Listening room](assets/foley/index.html) | 350 effects and 13 scores at 48 kHz. Includes 12 new instrumental cues and 26 new effects. Search, listen and copy a timed cue. |
+| [Studio 6 System Guide](references/v6-system.md) | Printshop optics (`rt.grade`: overprint inks, misregistration, halftones, 3-act color grade, halation, paper stocks, stepped on-twos), audio-reactive VFX & organic transitions (`rt.vfx`), non-linear editor & splines (`rt.edit`), declarative `story.json` compiler & shot patcher (`rt.composer`), fast CLI discovery (`find`/`cheat`/`inspect`), pre-vision QA (`qa`), targeted `board --shot`, and portable `package` bundles. |
+| [Studio 5 Cinema Guide](references/v5-cinema.md) | Multi-plane 3D diorama camera (`DioramaCam`, `p_cut`, animated rack focus `focus_z`), 3D flips/unfolds/doors (`cinema.py`), Swiss printshop typography (`type.py`), alpha isolation (`isolate.py`), 1.0x voice alignment (`align.py`), pre-flight validation (`check`), and `< 8 MB` 720p + 16:9 poster dual delivery. |
+| [Art direction](references/colour.md) | 12 palettes, 12 story treatments, alternate staging for each beat and editable camera functions. |
+| [Motion gallery](assets/motion/index.html) | 266 animated previews. Explore 24 procedural illustrations, 20 transitions, 16 effects and 16 prop movements alongside the original 190 presets (or query instantly via `direct.py find`). |
+| [Listening room](assets/foley/index.html) | 350 effects and 13 scores at 48 kHz. Search visually in the browser or via `direct.py find --kind foley`. |
 | [Cutout table](assets/cut.html) | Prepare separate transparent foreground, subject and background plates. |
-| [Local studio](studio.html) | Play the short, audition the 12 treatments, change inks and copy the matching planner flags. Open the HTML files locally after cloning. |
+| [Local studio](studio.html) | Play the short, audition the 12 treatments, change inks and copy matching planner flags. |
 
-The shared style pairs photographic detail and torn edges **(02)** with the strong silhouettes and negative space of a screen print **(04)**. Invent a visual device for each subject. Keep the audience oriented through a gesture, a sound or a match in shape. Choose the shot count to fit the story. A model can discard any preset and draw its own sequence.
+The shared style pairs photographic halftone cutouts and torn edges **(02)** with strong silhouettes, risograph overprint inks and Swiss screen-print negative space **(04)** across 3–5 depth planes. Invent a visual device for each subject. Keep the audience oriented through a gesture, a sound or a match in shape.
 
 ## Run it locally
 
-Install [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/) with AAC, mov_text, ebur128 and alimiter. Use Python 3.11 or 3.12. The supplied films include their art, performance, music and sound. They render on CPU without a service key. New images or voices can come from the tools in your own environment.
+Install [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/) with AAC, `mov_text`, `ebur128` and `alimiter`. Use Python 3.11 or 3.12. The supplied films render locally on CPU without a service key. New images, voices, and original scores come directly from your host environment's native multimodal tools.
 
 ```sh
 git clone --depth 1 https://github.com/iusmansial/zamnmakes-skill.git .agents/skills/red-thread
@@ -31,59 +33,71 @@ uv sync --frozen
 uv run --frozen python scripts/direct.py brief
 ```
 
-Point an agent with file and command access at [SKILL.md](SKILL.md). For a personal Codex installation, the same checkout can live at `~/.codex/skills/red-thread`. Reload the host after adding a skill. Agents without skill discovery can read the Markdown directly.
+Point an agent with file and command access at [SKILL.md](SKILL.md). For Codex or Claude installations, drop the checkout (or a portable export from `direct.py package --out ... --tier standard`) into `~/.codex/skills/red-thread` or `~/.claude/skills/red-thread`.
 
-Try this request with your agent.
-
-> Use Red Thread. Make a one-minute explainer about why a spinning wheel seems to turn backwards on camera. Check the science, sketch three approaches and choose the strongest. Let me predict the answer. Use one relaxed voice, show the mechanism in motion and invent a transition from the spokes. Keep the script, captions and editable source with the film.
-
-### Make a copy of the demo
-
-Run from the skill directory. Use fresh project paths outside the checkout. Only run trusted projects because film.py is executable Python.
+### Quick discovery & cheatsheets (agent-first, <200 tokens)
 
 ```sh
-uv run --frozen python scripts/direct.py new ../my-film --from tide
-uv run --frozen python scripts/direct.py board --project ../my-film
-uv run --frozen python scripts/direct.py draft --project ../my-film
-uv run --frozen python scripts/direct.py render --project ../my-film --stems
+uv run --frozen python scripts/direct.py cheat              # list 13 on-demand micro-cheatsheets
+uv run --frozen python scripts/direct.py cheat grade        # printshop optics API card
+uv run --frozen python scripts/direct.py find "paper" --kind foley --max-sec 2.0
+uv run --frozen python scripts/direct.py inspect --project assets/tide
+```
+
+### Start a declarative Studio 6 diorama film (or copy the demo)
+
+Run from the skill directory. Use fresh project paths outside the checkout. Only run trusted projects because `film.py` is executable Python.
+
+```sh
+uv run --frozen python scripts/direct.py new ../my-film --from v6-diorama
+uv run --frozen python scripts/direct.py check --project ../my-film
+uv run --frozen python scripts/direct.py qa --project ../my-film
+uv run --frozen python scripts/direct.py board --project ../my-film --labels
+uv run --frozen python scripts/direct.py render --project ../my-film --stems --compact
 uv run --frozen python scripts/direct.py verify --project ../my-film
 ```
 
-Open `../my-film/build/film.mp4` and `film.srt`. The four audio stems are voice, air, fx and score. Change an event in mix.json and run `mix --project ../my-film --stems` to reuse the picture. For a new story, start with `--from starter` or use the planner.
+Patch a single shot and re-verify in under a second (only that 1 shot rebuilds in `build/reel/`):
 
-### Plan an original film
+```sh
+uv run --frozen python scripts/direct.py patch --project ../my-film --shot Opening --set palette=marine
+uv run --frozen python scripts/direct.py qa --project ../my-film --shot Opening
+uv run --frozen python scripts/direct.py board --project ../my-film --shot Opening --guides --labels
+```
 
-Supply your own aligned captions and 48 kHz voice recording. This example makes a detailed cut with a playful score. Change `--variation` for another composition pass. Use a fresh output folder for each pass.
+For an editable copy of the bundled showcase demo, pass `--from tide` (or `--from starter`, `--from reply`, `--from downline`). Outputs land in `../my-film/build/` (`film.mp4`, Drive-ready 720p `< 8 MB` `compact.mp4`, 16:9 `poster.jpg`, `film.srt`, and four stereo stems: `voice`, `air`, `fx`, `score`).
+
+### Plan an original long-form film
+
+Supply aligned captions and a 48 kHz voice recording, or a plain text script with `--seconds`:
 
 ```sh
 uv run --frozen python scripts/direct.py plan ../wheel.srt --voice ../wheel.wav --out ../wheel --motif "one yellow spoke" --treatment science --score mischief --pace detail --variation 2
-uv run --frozen python scripts/direct.py board --project ../wheel/ch001
+uv run --frozen python scripts/direct.py qa --project ../wheel/ch001
+uv run --frozen python scripts/direct.py board --project ../wheel/ch001 --labels
 ```
 
-For estimated timing, try a plain text script with `--seconds 60` in place of the SRT and voice options. The planner produces an **editable timing study**. Read the current chapter's story.md, supply plates and replace study labels and temporary diagrams in film.py. Use your own judgment for framing, original animation and music edits. The [colour guide](references/colour.md) includes a runnable example using the demo voice.
-
-For 10–12 minutes, split a continuous performance into chapters at caption gaps. Give each chapter a change of perspective and an audible turn. The included music cues last 20–32 seconds. Arrange them in passages, leave quiet spaces, and listen across chapter boundaries. After directing and reviewing the individual chapters, run the queue.
+For 10–12 minute films, split into chapters, direct each chapter, and queue background builds:
 
 ```sh
 uv run --frozen python scripts/direct.py enqueue ../wheel/ch*
 uv run --frozen python scripts/direct.py work
 uv run --frozen python scripts/direct.py status
-uv run --frozen python scripts/direct.py assemble ../wheel/ch* --out ../master
+uv run --frozen python scripts/direct.py assemble ../wheel/ch* --out ../master --compact
 ```
 
-See the [chapter guide](references/studio.md) for background jobs, cooling and verified assembly. Use [rendering notes](references/render.md) for camera dependencies, captions and local sound. For an earlier laptop benchmark, see [Twelve Seconds of Rain](references/benchmark.md).
+See [studio.md](references/studio.md) for background queuing, thermal gating and verified assembly, [render.md](references/render.md) for camera dependencies and audio specs, and [benchmark.md](references/benchmark.md) for the *Twelve Seconds of Rain* laptop benchmark.
 
-### Share creative decisions
-
-Keep the same checkout and [decision ledger](references/decisions.jsonl) across agents. A trial stays out of the approved brief until you explicitly promote it with `--approved`.
+### Share creative decisions & package portable skills
 
 ```sh
 uv run --frozen python scripts/direct.py remember pacing "Test a longer pause before the answer." --why "Leave space for the viewer to guess"
 uv run --frozen python scripts/direct.py brief
+uv run --frozen python scripts/direct.py package --out ../red-thread-standard.tar.gz --tier standard
 uv run --frozen python -m unittest discover -s tests
 ```
 
-Regenerate the sound catalogue with `uv run --frozen python scripts/catalog.py` and motion preview strips with `uv run --frozen python scripts/gallery.py` after extending the library.
+Regenerate the browser sound catalogue with `uv run --frozen python scripts/catalog.py` and motion preview strips with `uv run --frozen python scripts/gallery.py` after extending the libraries.
 
 ## The classic three-ink films
 
@@ -114,7 +128,6 @@ A clock hand doubles as a directional arrow pointing down to an underground expr
 | Station Clock Clue | Underground Express Reveal |
 | :---: | :---: |
 | ![Downline clock hand arrow clue](references/showcase/downline-01-clock.jpg) | ![Downline underground express cross-section](references/showcase/downline-02-express.jpg) |
-
 
 ## Credits
 

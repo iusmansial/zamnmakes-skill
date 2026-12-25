@@ -28,25 +28,51 @@ def timeline(m):
     if not shots:raise ValueError('No shots')
     return shots
 
-def board(m,path,w=544):
-    sheet=Stage(w*3,w*9//16*((len(m.MOMENTS)+2)//3))
+def board(m,path,w=544,*,cols=None,guides=False,labels=False,shots_filter=None,times=None):
+    shots=timeline(m)
+    total=sum(s['frames'] for s in shots)
+    if times is not None:
+        moments=[float(t) for t in times]
+    elif shots_filter:
+        wanted=set(shots_filter.split(',') if isinstance(shots_filter,str) else shots_filter)
+        wanted={k.strip() for k in wanted if k.strip()}
+        matched=[s for s in shots if s['kind'] in wanted]
+        if not matched:raise ValueError(f'No matching shots for {sorted(wanted)}')
+        moments=[]
+        for s in matched:
+            span=max(1,s['frames']-1)
+            for frac in (0.15,0.50,0.85):
+                moments.append(round((s['start']+round(span*frac))/FPS,3))
+    else:
+        moments=list(m.MOMENTS)
+    if not moments:raise ValueError('MOMENTS is empty')
+    cols=int(cols) if cols else (len(moments) if len(moments)<3 else (4 if len(moments)>18 else 3))
+    rows=(len(moments)+cols-1)//cols
+    w=int(w)
+    sheet=Stage(w*cols,w*9//16*rows)
     sheet.pix[:]=[18,18,18,255]
     d=Stage(w,w*9//16)
-    shots=timeline(m)
-    for j,t in enumerate(m.MOMENTS):
-        n=round(t*FPS)
+    if guides:from .diorama import draw_safe_guides
+    for j,t in enumerate(moments):
+        n=round(float(t)*FPS)
+        if not (0<=n<total):
+            raise ValueError(f'MOMENTS[{j}]={t}s (frame {n}) outside 0..{total-1}')
         s=next(s for s in shots if s['start']<=n<s['start']+s['frames'])
         m.draw(d,None,s,n-s['start'])
-        x=j%3*d.w;y=j//3*d.h
+        if guides:draw_safe_guides(d)
+        if labels:
+            d.rect(14,14,340,42,'0B0B0F',r=4,a=.72)
+            d.text(f'{j+1:02d} · {s["kind"]} · {n/FPS:.2f}s',26,35,20,'F5F1E9',700,align='left',limit=316)
+        x=j%cols*d.w;y=j//cols*d.h
         sheet.pix[y:y+d.h,x:x+d.w]=d.pix
     sheet.surface.makeImageSnapshot().save(str(path),sk.kJPEG,94)
     print(path,flush=True)
 
 def render(m,folder,dest,w,reuse_only=False):
-    shots=timeline(m)
+    from .pipeline import union_transition_deps
+    shots,deps,_=union_transition_deps(m,folder)
     # A changed source clip invalidates just its consumers. A code change is shared
     # unless the episode identifies its independent camera dependencies.
-    deps=getattr(m,'CAMERAS',None)
     if deps:
         from .reel import camera_keys
         functions=list(dict.fromkeys(f for group in deps.values() for f in group))
@@ -60,11 +86,12 @@ def render(m,folder,dest,w,reuse_only=False):
         return [art,[codes[f] for f in deps[s['kind']]] if deps else checksum(folder/'film.py')]
     shared=[ROOT/'scripts/rt'/n for n in ['core.py','press.py','picture.py']]
     shared += [ROOT/'references/style.json']
-    # Only compositions importing the extended library depend on its implementation.
+    # Only compositions importing extended v4/v5/v6 libraries depend on their implementation.
     text=(folder/'film.py').read_text(encoding='utf8')
-    if 'motion' in text:shared.append(ROOT/'scripts/rt/motion.py')
-    if 'printshop' in text:
-        shared.append(ROOT/'scripts/rt/printshop.py')
+    for mod_name in ('motion','printshop','diorama','cinema','type','pipeline','isolate','align','grade','vfx','edit','composer'):
+        if mod_name in text:
+            p=ROOT/'scripts/rt'/(mod_name+'.py')
+            if p.is_file():shared.append(p)
     shared.extend(folder/x for x in getattr(m,'SHARED_INPUTS',[]))
     t=time.monotonic()
     rendered=render_reel(dest,shots,m.draw,lambda w,h:None,width=w,height=w*9//16,shared=shared,inputs=inputs,reuse_only=reuse_only)
