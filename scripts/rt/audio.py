@@ -56,7 +56,14 @@ def mix(folder,dest,seconds,stems=False):
     tracks={n:np.zeros((frames(seconds),2),dtype='f') for n in ['voice','air','fx','score']}
     if cfg.get('narration'):
         voice=read(folder/'voice/voice.wav')
-        for lo,hi,at in cfg['narration']:
+        if 'continuous_gain' in cfg:
+            # Exact sample boundaries and a common level across a continuous performance.
+            if cfg['narration']!=[[0,len(voice)/RATE,0]] or len(voice)>len(tracks['voice']):
+                raise ValueError('Use a single aligned WAV with continuous_gain')
+            gain=cfg['continuous_gain']
+            if not np.isfinite(gain) or gain<=0:raise ValueError('Invalid voice gain')
+            tracks['voice'][:len(voice)]=voice*gain
+        for lo,hi,at in ([] if 'continuous_gain' in cfg else cfg['narration']):
             if at<0 or at+hi-lo>seconds+.001:raise ValueError('Clipped voice region')
             record(tracks['voice'],voice,at,-4,trim=(lo,hi),fade=(.008,.01))
     for event in cfg['events']:
@@ -75,7 +82,7 @@ def mix(folder,dest,seconds,stems=False):
     for name,depth in [('air',.39),('score',.49),('fx',.23)]:
         tracks[name]*=1-env*depth
     for name,x in tracks.items():
-        shape(x,(.018,.13))
+        if name!='voice' or 'continuous_gain' not in cfg:shape(x,(.018,.13))
         if stems:sf.write(dest.parent/(name+'.wav'),x,RATE,subtype='PCM_24')
     sf.write(dest,sum(tracks.values()),RATE,subtype='FLOAT')
     read.cache_clear()

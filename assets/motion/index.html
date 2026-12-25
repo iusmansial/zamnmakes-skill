@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Thread • Motion library</title>
+<style>
+@font-face{font-family:Manrope;src:url(../Manrope.ttf)}
+:root{--paper:#f3e6ca;--ink:#151414;--red:#d22b1c}
+*{box-sizing:border-box}
+body{margin:auto;background:var(--paper);color:var(--ink);font:16px Manrope,sans-serif;max-width:1350px;padding:30px 4vw}
+header,nav,aside,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;border-bottom:2px solid;padding-bottom:14px}
+header strong:before{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red);margin-right:8px}
+a,button{color:inherit;font:inherit;font-weight:700}
+h1{font-size:clamp(48px,7vw,102px);letter-spacing:-.055em;line-height:1;margin:.55em 0 .22em}
+p{margin:0 0 30px}nav,small,footer,header a{font:13px monospace;text-transform:uppercase}
+button{background:transparent;border:none;padding:8px;cursor:pointer;text-align:left}
+button[aria-pressed=true],#copy{background:var(--ink);color:var(--paper)}
+#copy{font-size:14px}
+aside{border-block:2px solid;margin:12px 0 24px;padding:13px 0;position:sticky;top:0;background:var(--paper);z-index:3}
+pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;flex:1}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:24px 16px;margin-bottom:38px}
+main button{padding:0 0 6px;border-bottom:2px solid transparent;line-height:1.4}
+main button[aria-current=true],main button:hover{color:var(--red);border-color:var(--red)}
+i{display:block;aspect-ratio:16/9;background-size:400% 300%;background-position:66.6667% 50%;margin-bottom:8px}
+small{margin-right:10px}input{accent-color:var(--red);max-width:170px}
+@media(max-width:690px){aside pre{flex-basis:100%}main{grid-template-columns:repeat(2,minmax(0,1fr))}main button{font-size:14px}}
+</style></head><body>
+<header><strong>Red Thread Studio</strong><a href="../foley/index.html">Sound library ↗</a></header>
+<h1>Motion library</h1><p>Hover to audition. Select a move to scrub the frames and copy its Python cue.</p>
+<nav aria-label="Preset families"></nav>
+<aside><pre></pre><input type="range" min="0" max="11" value="6" aria-label="Frame"><button id="copy">Copy cue</button></aside>
+<main></main>
+<footer><span>02 + 04 &nbsp; / &nbsp; Film studies</span><a href="../../references/studio.md">Studio guide</a></footer>
+<script src="index.js"></script>
+<script>
+const el=t=>document.querySelector(t),main=el('main'),pre=el('pre'),slider=el('input'),copy=el('#copy');
+const titles=['Camera','Reveals','Atmosphere','Acting','Diagrams','Type'];
+let selected=null,timer,playing;
+function frame(b,i){b.firstChild.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*50)+'%'}
+function stop(){clearInterval(timer);if(playing)frame(playing,playing===selected?+slider.value:6);playing=null}
+function play(b){stop();playing=b;let n=0;timer=setInterval(()=>frame(b,Math.min(11,n++%16)),100)}
+slider.oninput=()=>{stop();frame(selected,+slider.value)}
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(pre.textContent);copy.textContent='Copied'}catch{window.getSelection().selectAllChildren(pre);copy.textContent='Selected'}}
+Object.keys(BANK).forEach((kind,i)=>{
+ let tab=document.createElement('button');tab.textContent=titles[i]+' '+BANK[kind].length;el('nav').append(tab);
+ tab.onclick=()=>{
+  stop();main.replaceChildren();
+  for(let t of el('nav').children)t.setAttribute('aria-pressed',t===tab);
+  BANK[kind].forEach((name,j)=>{
+   const b=document.createElement('button');b.innerHTML='<i></i><small>'+String(j+1).padStart(2,'0')+'</small>'+name;
+   b.firstChild.style.backgroundImage='url('+kind+'-'+name+'.jpg)';
+   b.onpointerenter=()=>play(b);b.onpointerleave=stop;
+   b.onclick=()=>{
+    stop();if(selected)selected.removeAttribute('aria-current');selected=b;b.setAttribute('aria-current',true);
+    let call="motion."+kind+"(d, '"+name+"', q";
+    if(kind==='actor'||kind==='move')call='with '+call+'):\n    draw_layer(d)';
+    else call+=({headline:", 'LAST SIGNAL'",reveal:', lambda: draw_layer(d)',diagram:', values=(.25,.62,.47,.9)'}[kind]||'')+')';
+    pre.textContent='from rt import motion\n'+call;slider.value=6;copy.textContent='Copy cue';play(b)
+   };
+   main.append(b);
+  });main.firstChild.click();stop()
+ };
+});el('nav').firstChild.click()
+</script></body></html>

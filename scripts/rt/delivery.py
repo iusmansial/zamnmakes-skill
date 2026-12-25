@@ -13,7 +13,7 @@ def ff(*args,level='error'):
 
 def levels(path,mono=False):
     filter_=('pan=mono|c0=0.5*c0+0.5*c1,' if mono else '')+'ebur128=framelog=verbose:peak=true'
-    log=ff('-i',path,'-vn','-sn','-af',filter_,'-f','null','-',level='info').stderr
+    log=ff('-vn','-sn','-i',path,'-vn','-sn','-af',filter_,'-f','null','-',level='info').stderr
     def get(expr):
         fields=re.findall(expr,log)
         if not fields:raise ValueError('Check FFmpeg ebur128 output')
@@ -30,7 +30,11 @@ def check(path,count,width,require_subs,decode=False):
         if audio.rate!=RATE or audio.channels!=2:raise ValueError('Bad audio layout')
         drift=abs(float(audio.duration*audio.time_base)-count/FPS)
         if drift>1/FPS:raise ValueError(f'A/V drift {drift:.4f}s')
+        engine=None
         if decode:
+            from .accelerate import hardware
+            engine='vaapi' if hardware(path,count) else 'cpu'
+        if engine=='cpu':
             pic.thread_count=1
             i=0
             for f in v.decode(video=0):
@@ -41,13 +45,16 @@ def check(path,count,width,require_subs,decode=False):
     mono,_=levels(path,True)
     if peak>-.8 or abs(loud-mono)>6:raise ValueError(f'Check peak {peak} and mono fold-down {mono}')
     return dict(frames=count,fps=FPS,width=width,seconds=count/FPS,drift=round(drift,5),
-                integrated=loud,peak=peak,mono_lufs=mono,decoded=decode)
+                integrated=loud,peak=peak,mono_lufs=mono,decoded=decode,decoder=engine)
 
 def deliver(folder,picture,dest,count,w,stems=False):
     dest.parent.mkdir(parents=True,exist_ok=True)
     mixpath=picture.parent/'mix.wav'
     mix(folder,mixpath,count/FPS,stems)
     srt=folder/'voice'/'captions.srt'
+    return master(mixpath,srt,picture,dest,count,w)
+
+def master(mixpath,srt,picture,dest,count,w):
     subs=['-i',srt] if srt.exists() else []
     tracks=['-map','2:s','-c:s','mov_text','-disposition:s:0','0','-metadata:s:s:0','language=eng'] if subs else []
     gain=min(8,-15.6-levels(mixpath)[0])

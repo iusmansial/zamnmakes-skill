@@ -1,17 +1,21 @@
-# Red Thread
+# Red Thread Studio v3
 
 A portable film skill for the 02 + 04 house style. The example is **The Reply**, an original 16-second fictional story about two brothers during a blackout.
 
-[Watch the cut](references/the-reply.mp4) · [Audition 17 sounds](assets/foley/index.html) · [Trace a cutout](assets/cut.html) · [Open the directing brief](SKILL.md)
+[Open Studio](studio.html) · [Watch the cut](references/the-reply.mp4) · [Find a sound](assets/foley/index.html) · [Trace a cutout](assets/cut.html) · [Open the directing brief](SKILL.md)
 
 ![Frames from The Reply](references/contact.jpg)
+
+[Motion gallery](assets/motion/index.html) · [Chapter workflow](references/studio.md) · [Rain benchmark](references/benchmark.md) · [Sound credits](references/sound-bank.md)
+
+Use `plan` for a timed script or one aligned performance. Direct the hero shots, queue finished chapters while editing the next one, then assemble the verified master. All drawing, mixing, cache checks and assembly run locally. The planner produces editable timing studies. New illustration, narration and final art direction are separate creative steps.
 
 ## Install
 
 Extract the ZIP into a folder named red-thread, or clone the local Git bundle. Run this from your chosen workspace, replacing the bundle path with your own. Choose an unused destination. This is a local repository with no hosted remote.
 
 ```sh
-git clone "/path/to/Red-Thread-v2.bundle" .agents/skills/red-thread
+git clone "/path/to/Red-Thread-v3.bundle" .agents/skills/red-thread
 cd .agents/skills/red-thread
 uv sync --frozen
 uv run --frozen python scripts/direct.py brief

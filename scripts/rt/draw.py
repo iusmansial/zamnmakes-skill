@@ -49,6 +49,11 @@ def font(size,weight):
     f.setEdging(sk.Font.Edging.kAntiAlias)
     return f
 
+# Only use cached paints inside Stage. Public paint() remains mutable.
+@lru_cache(320)
+def _pen(c,a=1,w=0):
+    return paint(c,a,w)
+
 def paint(c,a=1,w=0):
     p=sk.Paint(AntiAlias=True)
     if isinstance(c,sk.Shader):
@@ -86,20 +91,20 @@ class Stage:
             self.c.restore()
     def rect(self,x,y,w,h,c,r=0,a=1,edge=0):
         if w<=0 or h<=0 or a<=0:return
-        self.c.drawRoundRect(sk.Rect.MakeXYWH(x,y,w,h),r,r,paint(c,a,edge))
+        self.c.drawRoundRect(sk.Rect.MakeXYWH(x,y,w,h),r,r,_pen(c,a,edge) if isinstance(c,(str,int)) else paint(c,a,edge))
     def dot(self,x,y,r,c,a=1,edge=0):
-        if r>0 and a>0:self.c.drawCircle(x,y,r,paint(c,a,edge))
+        if r>0 and a>0:self.c.drawCircle(x,y,r,_pen(c,a,edge) if isinstance(c,(str,int)) else paint(c,a,edge))
     def glow(self,x,y,r,c,a=.22):
         shader=sk.GradientShader.MakeRadial((x,y),r,[color(c,a),color(c,a*.27),color(c,0)],[0,.5,1])
         self.dot(x,y,r,shader)
     def line(self,x,y,u,v,c=GRAY,w=2,a=1):
-        self.c.drawLine(x,y,u,v,paint(c,a,w))
+        self.c.drawLine(x,y,u,v,_pen(c,a,w) if isinstance(c,(str,int)) else paint(c,a,w))
     def path(self,points,c,w=0,a=1,closed=False):
         q=sk.Path()
         q.moveTo(*points[0])
         for pt in points[1:]:q.lineTo(*pt)
         if closed or not w:q.close()
-        self.c.drawPath(q,paint(c,a,w))
+        self.c.drawPath(q,_pen(c,a,w) if isinstance(c,(str,int)) else paint(c,a,w))
     def text(self,t,x,y,size,c=WHITE,weight=700,align='center',limit=1450,a=1):
         if a<=0 or not t:return
         t=str(t)

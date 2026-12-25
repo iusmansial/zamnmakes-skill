@@ -51,11 +51,19 @@ def render(m,folder,dest,w,reuse_only=False):
         from .reel import camera_keys
         functions=list(dict.fromkeys(f for group in deps.values() for f in group))
         codes=dict(zip(functions,camera_keys(m,functions)))
+    folder_hash={}
     def inputs(s):
-        art=[checksum(folder/'plates'/f'{n}.png') for n in s['art']]
+        for name in s['art']:
+            if name not in folder_hash:
+                folder_hash[name]=checksum(folder/'plates'/f'{name}.png')
+        art=[folder_hash[n] for n in s['art']]
         return [art,[codes[f] for f in deps[s['kind']]] if deps else checksum(folder/'film.py')]
     shared=[ROOT/'scripts/rt'/n for n in ['core.py','press.py','picture.py']]
     shared += [ROOT/'references/style.json']
+    # Only compositions importing the extended library depend on its implementation.
+    text=(folder/'film.py').read_text(encoding='utf8')
+    if 'motion' in text:shared.append(ROOT/'scripts/rt/motion.py')
+    shared.extend(folder/x for x in getattr(m,'SHARED_INPUTS',[]))
     t=time.monotonic()
     rendered=render_reel(dest,shots,m.draw,lambda w,h:None,width=w,height=w*9//16,shared=shared,inputs=inputs,reuse_only=reuse_only)
     return dict(picture_seconds=round(time.monotonic()-t,2),rebuilt=rendered,shots=len(shots),frames=sum(s['frames'] for s in shots))

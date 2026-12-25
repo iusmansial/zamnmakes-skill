@@ -17,6 +17,7 @@ def build():
     cues=load(ASSETS/'mix.json')['events']
     out=[]
     items={item[0]:item[1:] for item in labels}
+    items.update(load(bank/"takes.json"))
     for file in sorted(bank.glob('*.wav')):
         items.setdefault(file.stem,(file.stem,'Other'))
     for code,(label,group) in items.items():
@@ -27,7 +28,10 @@ def build():
         n=max(1,len(x)//164)
         bins=np.max(np.pad(x,(0,-len(x)%n)).reshape((-1,n)),axis=1)
         bars=np.maximum(1,np.rint((bins/max(.00001,bins.max()))**.63*20)).astype(int).tolist()
-        cue=next((e for e in cues if e['file']==code),dict(file=code,at=0,db=-16))
+        # Align the first clear transient in a replacement sample, preserving the attack.
+        onset=int(np.argmax(x>.18*x.max()))
+        attack=round(onset/rate,5)
+        cue=next((e for e in cues if e['file']==code),dict(file=code,at=max(.5,attack),db=-20,sync=attack,fade=[.001,.012]))
         out.append(dict(key=code,title=label,group=group,seconds=round(len(x)/rate,3),bars=bars,cue=cue))
     (bank/'catalog.js').write_text('const LIB='+json.dumps(out,ensure_ascii=False)+';\n',encoding='utf-8')
     print(len(out),'takes •',bank/'index.html')

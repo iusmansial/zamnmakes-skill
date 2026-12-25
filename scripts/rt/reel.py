@@ -49,13 +49,14 @@ def _encode(path, stage, scene, shot, draw, fps, pool):
             for packet in stream.encode(frame):
                 out.mux(packet)
 
+        reformat=av.video.reformatter.VideoReformatter()
         pending = None
         stage.plates = set(shot['art']) if 'art' in shot else None
         try:
             for i in range(shot['frames']):
                 draw(stage, scene, shot, i)
                 # Reformat makes an independent YUV copy.
-                frame = raw.reformat(format='yuv420p')
+                frame = reformat.reformat(raw,format='yuv420p')
                 frame.pts, frame.time_base = i, tb
                 if pending is not None:
                     pending.result()
@@ -160,5 +161,11 @@ def camera_keys(module, cameras):
     names = {camera.__name__ for camera in cameras}
     tree.body = [node for node in tree.body if not (
         isinstance(node, ast.FunctionDef) and node.name in names)]
+    # Edit-list metadata is already part of every shot record. A timing change
+    # shouldn't invalidate earlier scenes when the author opts into local edits.
+    if getattr(module, 'LOCAL_EDITS', False):
+        tree.body=[n for n in tree.body if not (isinstance(n,ast.Assign)
+                   and len(n.targets)==1 and isinstance(n.targets[0],ast.Name)
+                   and n.targets[0].id in ('MOMENTS','SHOTS'))]
     shared = digest(ast.dump(tree))
     return [digest([shared, inspect.getsource(camera)]) for camera in cameras]

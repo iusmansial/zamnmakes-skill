@@ -1,4 +1,4 @@
 interface:
-  display_name: "Red Thread"
+  display_name: "Red Thread Studio v3"
   short_description: "Direct and render paper-cut documentary films"
   default_prompt: "Use $red-thread to make a cinematic cutout story with synchronized sound."

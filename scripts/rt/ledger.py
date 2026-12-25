@@ -1,4 +1,4 @@
-"""The latest confirmed value for each preference is the active one."""
+"""Shared decisions. Trials are inert. Record explicit rejections and references."""
 import json,os
 from pathlib import Path
 from .core import ROOT,STYLE
@@ -9,15 +9,29 @@ def entries(path=FILE):
 
 def context(path=FILE):
     items=entries(path)
-    active={}
+    active={};avoid={};wins={}
     for item in items:
-        if item['state']=='approved':active[item['key']]=item['decision']
-    return {'look':STYLE['name'],'revision':len(items),'active':active,'master':STYLE['palette']}
+        key=item['key']
+        if item['state']=='trial':continue
+        if item['state']=='success':
+            wins[key]=item['decision']
+            continue
+        if item['state']=='rejected':
+            avoid[key]=item['decision']
+            if active.get(key)==item['decision']:active.pop(key)
+        elif item['state']=='approved':
+            active[key]=item['decision']
+            if avoid.get(key)==item['decision']:avoid.pop(key)
+    return dict(look=STYLE['name'],revision=len(items),active=active,master=STYLE['palette'],
+                avoid=avoid,examples=dict(list(wins.items())[-5:]))
 
-def record(key,text,reason,approved=False,path=FILE):
+def record(key,text,reason,approved=False,path=FILE,state=None,source=None):
     if not all(v.strip() for v in (key,text,reason)):raise ValueError('Add a key, decision and reason')
-    if len(text)>400 or len(reason)>500:raise ValueError('Keep the decision short')
-    line=dict(key=key,state='approved' if approved else 'trial',decision=text,reason=reason)
+    if len(key)>80 or len(text)>400 or len(reason)>500:raise ValueError('Keep the decision short')
+    state=state or ('approved' if approved else 'trial')
+    if state not in ('trial','approved','rejected','success'):raise ValueError('Unknown state')
+    line=dict(key=key,state=state,decision=text,reason=reason)
+    if source:line['source']=source
     rows=entries(path)
     if rows and rows[-1]==line:return
     with path.open('a',encoding='utf-8') as file:

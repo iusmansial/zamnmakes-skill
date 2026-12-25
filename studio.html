@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Thread Studio / 03</title>
+<style>
+@font-face{font-family:Manrope;src:url(assets/Manrope.ttf)}
+*{box-sizing:border-box}
+:root{--paper:#f3e6ca;--ink:#151414;--red:#e33221;--low:#15141454}
+body{font:16px/1.5 Manrope,sans-serif;color:var(--ink);background:var(--paper);margin:0 auto;padding:18px clamp(18px,5vw,72px) 48px;max-width:1500px}
+header,nav,.foot,.choice,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between}
+a,button{font:inherit;color:inherit;text-underline-offset:4px;cursor:pointer}
+a:hover,button:hover{color:#b02418}
+small,header,nav span,.foot,label,button,.row{font:13px/1.4 'Liberation Mono',monospace;letter-spacing:.055em;text-transform:uppercase}
+header,.foot{padding:10px 0 14px;border-bottom:2px solid}
+header strong:before{content:'';display:inline-block;border-radius:50%;background:var(--red);width:14px;height:14px;margin-right:12px;vertical-align:-2px}
+section{position:relative;overflow:hidden;isolation:isolate;padding:clamp(36px,4.7vw,80px) 0 40px}
+h1,h2,p{margin:0}h1{font-size:clamp(76px,10.1vw,148px);line-height:.92;letter-spacing:-.05em;font-weight:845;margin-left:-.06em}
+h1 em{color:var(--red);font-style:normal}
+section p{margin-top:23px;font-size:clamp(16px,1.58vw,22px);font-weight:630;max-width:50%;letter-spacing:-.025em}
+.art{position:absolute;right:0;bottom:0;top:0;width:54%;overflow:hidden;z-index:-1}
+.art:before{content:'';position:absolute;background:var(--red);border-radius:100%;aspect-ratio:1;width:62%;right:8%;top:9%}
+.art img{position:absolute;bottom:-15%;height:104%;right:13%;object-fit:contain;width:70%}
+.art img:first-child{opacity:.24;bottom:-40%;width:116%;right:-15%}
+.art svg{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+nav{gap:0;border-block:2px solid}
+nav a{padding:17px 20px 19px 0;text-decoration:none;flex:1;min-width:164px;font-size:clamp(20px,1.8vw,29px);font-weight:800;letter-spacing:-.05em}
+nav span{display:block;margin-bottom:6px;font-size:11px}
+nav b{color:var(--red);font-weight:500}
+article{padding:38px 0 27px;display:grid;grid-template-columns:1fr 1.1fr;gap:6%}
+h2{font-weight:820;font-size:clamp(29px,3.35vw,50px);letter-spacing:-.055em;line-height:1.12;margin:8px 0 16px}
+article p{max-width:540px;line-height:1.6;margin-bottom:14px}
+.choice{gap:5px;justify-content:flex-start;margin:0 0 18px}
+button{border:1px solid var(--ink);background:none;padding:7px 9px;font-size:12px;letter-spacing:0}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.row{margin:12px 0 5px;letter-spacing:.03em}
+.bars i{display:block;height:17px;background:var(--ink);transform-origin:left}
+.bars .current{background:var(--red)}
+#note{font-size:14px;margin-top:13px;line-height:1.5}
+#estimate{display:block;font:800 27px Manrope;letter-spacing:-.04em}
+.calc{border-top:1px solid var(--low);padding:28px 0;display:grid;grid-template-columns:1fr 1.1fr;gap:6%;align-items:center}
+input{accent-color:var(--red);width:100%}label{display:block;margin-bottom:12px}
+.foot{border-top:2px solid;border-bottom:0;font-size:12px;padding:16px 0}
+@media(max-width:840px){
+nav a{flex-basis:50%}article,.calc{display:block}article>div,.calc div{margin-bottom:25px}
+h1{font-size:13vw}.art{width:49%;right:-5%}.art img{height:90%;right:7%;width:91%;object-position:bottom}
+.art:before{top:auto;bottom:14%;width:83%}.art svg{display:none}header,.foot{gap:8px}section p{max-width:60%;font-size:15px}}
+</style></head><body>
+<header><strong>Red Thread Studio</strong><span>Edition 03 &nbsp; / &nbsp; Local production</span></header>
+<section>
+<div class="art" aria-hidden="true"><img src="assets/plates/roofs.png" alt=""><img src="assets/plates/witness.png" alt="">
+<svg viewBox="0 0 600 480" preserveAspectRatio="none"><path d="M42 353Q233 452 330 297T620 309" stroke="#e33221" stroke-width="4" fill="none"/><circle cx="42" cy="353" r="7" fill="#e33221"/></svg></div>
+<h1>Red Thread<br><em>Studio</em></h1>
+<p>Build a film around a clue. Carry it through the cut with light, motion and sound.</p></section>
+<nav>
+<a href="assets/motion/index.html"><span>01 / 190 presets</span>Motion library <b>↗</b></a>
+<a href="assets/foley/index.html"><span>02 / 324 effects</span>Sound library <b>↗</b></a>
+<a href="assets/cut.html"><span>03 / Paper layers</span>Cutout table <b>↗</b></a>
+<a href="references/studio.md"><span>04 / Workflow</span>Studio guide <b>↗</b></a>
+</nav>
+<article>
+<div><small>Performance &nbsp; / &nbsp; 01:00 · 18 shots</small>
+<h2>Twelve Seconds of Rain</h2>
+<p>Both editions produced the identical Full HD master. The Intel video engine saved time checking each frame and making a smaller viewing copy. Drawing the 1,800 frames took about the same time.</p>
+<a href="references/benchmark.md">Read the test conditions</a> &nbsp; <a href="references/benchmark.json">Raw data</a></div>
+<div><div class="choice" aria-label="Compare steps"></div>
+<div class="bars"><div class="row">Version 2 <span></span></div><i></i>
+<div class="row">Studio v3 <span></span></div><i class="current"></i></div>
+<div id="note" role="status"></div></div>
+</article>
+<div class="calc"><div>
+<label for="minutes">Similar film &nbsp; / &nbsp; <strong id="duration"></strong> minutes</label>
+<input id="minutes" type="range" min="1" max="20" value="11">
+</div><div><output id="estimate"></output>
+A straight projection for rendering and verification. Budget separately for writing, art, voice, revisions, final assembly and extra cooling.</div></div>
+<div class="foot"><span>02 + 04 &nbsp; / &nbsp; Photographic cutouts &amp; screen print</span>
+<a href="references/the-reply.mp4">Watch The Reply ↗</a>
+<a href="README.md">Setup ↗</a></div>
+<script src="references/benchmark.js"></script>
+<script>
+const find=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
+const tab=find('.choice'),slider=find('input');
+const units=s=>s>=60?Math.floor(s/60)+'m '+(s%60).toFixed(1)+'s':s.toFixed(2)+'s';
+const stages={verified:['Master','Render plus full decode and sound checks.'],render:['Render','Picture, sound and muxing, before verification.'],verify:['Check','Every frame is decoded and checked for continuity.'],watch:['Proxy','Different encoders produce different 540p review files.'],repeat:['Repeat','A previously completed render with zero edits.']};
+for(const [key,[label,description]] of Object.entries(stages)){
+ const b=document.createElement('button');b.textContent=label;tab.append(b);
+ b.onclick=()=>{
+ const m=BENCH.find(r=>r.key===key);
+ all('button').forEach(t=>t.setAttribute('aria-pressed',t===b));
+ [m.base,m.studio].forEach((v,i)=>{all('.bars span')[i].textContent=units(v);all('.bars i')[i].style.width=(100*v/Math.max(m.base,m.studio))+'%'});
+ find('#note').textContent=Math.abs(m.change)+'% '+(m.change<0?'less':'more')+' time in this run. '+description;
+ };
+}tab.firstChild.click();
+slider.oninput=()=>{find('#duration').textContent=slider.value;find('#estimate').textContent='About '+Math.round(slider.value*BENCH.find(m=>m.key==='verified').studio/60)+' minutes'};
+slider.oninput();
+</script></body></html>

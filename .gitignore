@@ -6,3 +6,6 @@ renders/
 .DS_Store
 .pytest_cache/
 *.part.mp4
+
+.local-media/
+.studio/

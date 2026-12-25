@@ -1,0 +1,51 @@
+[
+  {
+    "name": "rainbed",
+    "seconds": 14,
+    "caption": {
+      "description": "Pure intimate recording from a half open kitchen window. Soft continuous summer rain on leaves and wet pavement, individual fat raindrops softly tapping the metal sill just in front. Quiet suburban atmosphere, soothing and close. Continuous and even from start to finish for looping. No thunder, no people, music or vehicles."
+    }
+  },
+  {
+    "name": "bicycle",
+    "seconds": 4,
+    "caption": {
+      "description": "A real mechanical old fashioned brass bicycle bell rings once with a clearly recognizable cheerful TWO PART brring-brring gesture from a thumb lever, near and distinct, then a long metallic tail that hangs in the air. Dry isolated studio foley of the real push lever bell action, delicate little rattles and the bright springy bicycle bell. Clean silence behind. No music or speech."
+    }
+  },
+  {
+    "name": "engine",
+    "seconds": 12,
+    "caption": {
+      "description": "From inside the hull of a distant-future passenger spaceship. Continuous soft deep round pitched engine rumble, airy ventilation whirr, tiny slow subsonic resonances through the hollow metal hull, an almost imperceptible metallic creak. Warm cocoon, stable stereo ambience, seamless steady loop both ends. No music or voices, no bangs or alarms."
+    }
+  },
+  {
+    "name": "open",
+    "seconds": 6,
+    "caption": {
+      "description": "Interior of a space capsule. A single giant airlock iris door unlocks with a heavy clunk, pneumatic air exhales and the hatch slides smoothly open on big metal bearings with a soft hydraulic rush, comes to rest, silence. Very detailed, deep and controlled, visceral physical stereo movie sound, no music or voice."
+    }
+  },
+  {
+    "name": "tape",
+    "seconds": 5,
+    "caption": {
+      "description": "Macro analogue cassette recorder operation. First a cassette is inserted, a little spring door clacks shut, then a decisive play button ka-chunk and the quiet whir of spinning tape spools with a tiny mechanical flutter. Intimate ASMR details. Clean dry isolated foley. No recorded sound, no music or speech."
+    }
+  },
+  {
+    "name": "shower",
+    "seconds": 19,
+    "caption": {
+      "description": "Immersive quiet outdoor field recording during an open air mountain rain shower in a vast grassy valley. Realistic detailed water droplets individually falling in the grass, soft splashes at our feet, fine sheet of rain on leaves, very distant rolling thunder at the start, gentle wind. Pure very wide stereo rain and wind from first to last. No speech, human sounds, birds or music."
+    }
+  },
+  {
+    "name": "drop",
+    "seconds": 3.8,
+    "caption": {
+      "description": "Close isolated high definition water droplet falls into a shallow pool, one clean hollow 'plip' of water, then a second slightly higher plop with a tiny echo and delicate surface splash. Separate by one and a half seconds. Silence behind, no music, no speech."
+    }
+  }
+]
