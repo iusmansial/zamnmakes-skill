@@ -8,10 +8,44 @@ Studio 6 (`v6.0.0`) builds directly on Studio 4/5 with **zero new third-party de
 | `rt.vfx` | — | Cinema VFX & audio-reactive engine: cached `AudioEnvelope` (`rms`, `onset`, `low`/`mid`/`high`) driving blooms/ripples/ink pulses/camera breath; organic transitions (`ink_bleed`, `watercolor_wash`, `origami_fold`, `burn_through`, `whip_pan`); directional `motion_blur`, `parallax_fog`, `weather_storm` (`embers`/`ash`/`snow`), `lightning_flash`, `bokeh_field`, `split_diopter`, and `rack_focus` integrated with `DioramaCam.focus_z` |
 | `rt.edit` | — | Non-linear editorial & camera choreography: expressive curves (`cubic_bezier`, `spring`, `overshoot`, `anticipation`, `bounce`, `stepped`, `hold_beat`), `speed_ramp`, `freeze_frame`, multi-keyframe `CameraRig` (Catmull-Rom splines, handheld breath, SFX impact shake, rack focus, whip-pan), `match_cut`, `split_screen`, `pip`, beat/onset montage timing, J/L-cut audio builders, room-tone beds, constant-power pan sweeps, and pure-NumPy memory/radio voice filters |
 | `rt.composer` | `compose`, `patch` | Ultra-compact declarative `story.json` (`"schema": "red-thread/6"`) compiler outputting clean, inspectable, editable `film.py` (`LOCAL_EDITS = True`) + `mix.json` with custom Python escape hatches (`custom_shots.py`) and surgical shot-level/audio patching |
-| `rt.index` | `find`, `cheat`, `inspect`, `package` | Unified <100 ms CLI search across 363 audio clips (stripping 200 KB of waveform UI bars), 12 palettes, 12 treatments, 24 vignettes, 242 motion/printshop presets, and all v5/v6 APIs; live-introspected on-demand micro-cheatsheets (<=380 tok/topic); single-call workspace inspector; portable skill bundler |
+| `rt.index` | `find`, `cheat`, `inspect`, `package` | Unified <100 ms CLI search across 363 audio clips (stripping 200 KB of waveform UI bars), 13 palettes, 12 treatments, 24 vignettes, 242 motion/printshop presets, and all v5/v6 APIs; live-introspected on-demand micro-cheatsheets (<=380 tok/topic); single-call workspace inspector; portable skill bundler |
 | `rt.qa` | `qa` | Deterministic pre-vision CPU QA telemetry (<2 s, <=150 tok): unisolated `#FFFFFF` white-box check, alpha halo detection, stray corner watermark check, foreground eyeline occlusion (`y <= 215`), Skia save-stack balance, dead/frozen frames, contrast/subtitle legibility, 3-act color-temperature arc, and pacing |
 
 ---
+
+## Directed shots
+
+Use `new ../story --from signal` in the full checkout or standard bundle. For a core-only installation, use your own isolated plates in `../story/plates/` and save a spec like this as `../story/story.json`. Run `compose --project ../story` after editing.
+
+```json
+{
+  "palette": "fern",
+  "shots": [
+    {"id":"plant","dur":2,"hero":"envelope"},
+    {"id":"notice","dur":2,"hero":"stamp","focus":[0.38,0.41]},
+    {"id":"inside","dur":3,"hero":"portrait","beat":"reveal"},
+    {"id":"return","dur":2,"hero":"envelope","focus":[0.8,0.2]}
+  ]
+}
+```
+
+Directed shots default to the `fern` palette. Ink and paper set the field, green carries the clue and mint marks the reveal. The hero and target print in neutral black and white with their original alpha and tonal detail. Changing the palette leaves the figures neutral.
+
+For manually composed shots use `["character","sister",800,450,620]` or `{"type":"character","plate":"sister","x":[540,800],"w":620}`. This uses the normal cutout camera, motion, shadow and depth controls. It ignores tint, blend, misregistration and rim options to protect the figure. Keep colored grades and overlays off faces. Use `cut` for props that need color. In Python, pass `tint=press.MONOCHROME` to `press.cut`.
+
+Use file stems. Measure points from the top left after cropping, with [0,0] and [1,1] at opposite corners. Default focus is the center. Add `target` and its `aim` point to connect two subjects. An optional `place` prints a distant silhouette. Omit it for an abstract backdrop. Set `aspect_ratio` to `9:16` for vertical staging.
+
+| Beat | Direction | Default colors including paper |
+| --- | --- | --- |
+| setup | Establish scale as a disc goes dark | 2 |
+| clue | Draw a mark or pull a line from focus to aim | 3 |
+| impact | Push into the detail on a field of signal color | 3 |
+| reveal | Pull back for a beam between plates or part shutters on one subject | 4 |
+| return | Pull back and mark the remembered detail | 3 |
+
+Without `beat` the first shot sets up, middle shots cycle through clue, impact and reveal, and the last returns. Choose beats explicitly for longer work. Override `colors` with 2, 3 or 4. These are palette roles, with continuous photo tones, shadows and grain. Manual layers and grades can introduce other colors. A clue or impact defaults to `"tr":"dive:0.58"` through the tracked point. Use `"tr":"cut"` to hold the composition until the edit. Use manual layers without `hero` for a custom camera, background or split.
+
+Inspect the board at the start, center and end of each action. Look for unwanted white boxes, edge residue and clipped faces. Use a clean silhouette on flat white or an existing transparent PNG. For enclosed gaps, mark a point inside each white area to remove, for example `isolate cup.png ../story/plates/cup.png --hole 0.79 0.5`. Repeat the flag for multiple gaps. These fractions refer to the source before cropping. Leave white highlights unmarked. The isolator preserves existing transparency on clear-corner PNGs and estimates foreground pigment on blended matte edges. Use `--feather 0` for a hard key.
 
 ## 1. Progressive-Disclosure Context Protocol
 
@@ -84,7 +118,7 @@ Export a clean drop-in skill bundle for `.agents/skills/red-thread`, `~/.codex/s
 # Core tier (~1.2 MB): scripts, SKILL.md, manifests, font, starter & v6-diorama templates
 uv run --frozen python scripts/direct.py package --out /tmp/red-thread-core.tar.gz --tier core
 
-# Standard tier (~145 MB): core + 363 48 kHz foley & score WAVs + cutout table
+# Standard tier includes Signal, photographic plates, 363 audio clips and the cutout table
 uv run --frozen python scripts/direct.py package --out /tmp/red-thread-standard --tier standard
 
 # Full tier (~225 MB): complete checkout bundle including demo films & motion strips

@@ -9,6 +9,8 @@ from .core import ASSETS, STYLE
 from .draw import ease,clamp,paint,color,grad
 
 INK,RED,IVORY=STYLE['palette']
+# Neutral endpoints keep the halftone values independent of the scene inks.
+MONOCHROME = ('101010', 'FFFFFF')
 SAMPLE=sk.SamplingOptions(sk.FilterMode.kLinear)
 TRILINEAR=sk.SamplingOptions(sk.FilterMode.kLinear, sk.MipmapMode.kLinear)
 
@@ -40,7 +42,14 @@ def plate(file,width,blur=0,shadow=0,tint=None,*,mipmaps=False):
     c.clear(0)
     def draw(dx,dy,sigma,colour=None,a=1):
         brush=sk.Paint(AntiAlias=True)
-        if colour:brush.setColorFilter(sk.ColorFilters.Blend(color(colour),sk.BlendMode.kSrcIn))
+        if isinstance(colour, tuple) and len(colour)==2:
+            # Map luminance onto two printing inks without flattening the photo.
+            matrix=[]
+            for i in (0,2,4):
+                lo,hi=(int(c[i:i+2],16)/255 for c in colour)
+                matrix.extend([(hi-lo)*k for k in (.2126,.7152,.0722)]+[0,lo])
+            brush.setColorFilter(sk.ColorFilters.Matrix(matrix+[0,0,0,1,0]))
+        elif colour:brush.setColorFilter(sk.ColorFilters.Blend(color(colour),sk.BlendMode.kSrcIn))
         brush.setAlphaf(a)
         if sigma:brush.setImageFilter(sk.ImageFilters.Blur(sigma,sigma))
         c.drawImageRect(pic,sk.Rect.MakeXYWH(margin+dx,margin+dy,w,h),

@@ -103,7 +103,7 @@ def render(m,folder,dest,w,reuse_only=False):
     shared += [ROOT/'references/style.json']
     # Only compositions importing extended v4/v5/v6 libraries depend on their implementation.
     text=(folder/'film.py').read_text(encoding='utf8')
-    for mod_name in ('motion','printshop','diorama','cinema','type','pipeline','isolate','align','grade','vfx','edit','composer'):
+    for mod_name in ('motion','printshop','diorama','cinema','type','pipeline','isolate','align','grade','vfx','edit','composer','storyboard'):
         if mod_name in text:
             p=ROOT/'scripts/rt'/(mod_name+'.py')
             if p.is_file():shared.append(p)

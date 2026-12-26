@@ -44,6 +44,8 @@ def main():
     iso.add_argument('--frame',action='store_true',default=None,help='Seed center opening and keep 16:9 framing (no tight crop)')
     iso.add_argument('--tolerance',type=int,default=26)
     iso.add_argument('--feather',type=float,default=1.0)
+    iso.add_argument('--hole',nargs=2,type=float,action='append',metavar=('X','Y'),
+                     help='Open one enclosed background area at source fractions 0..1 (repeatable, single file)')
     iso.add_argument('--no-crop',action='store_true')
     iso.add_argument('--no-watermark-clean',action='store_true')
     iso.add_argument('--sticker-border',type=int,default=0)
@@ -75,7 +77,7 @@ def main():
     assemble.set_defaults(dispatch=join_chapters)
     new=cmd.add_parser('new')
     new.add_argument('folder',type=Path)
-    new.add_argument('--from',dest='template',choices=['starter','reply','downline','tide','v6-diorama'],default='starter')
+    new.add_argument('--from',dest='template',choices=['starter','reply','downline','tide','v6-diorama','signal'],default='starter')
     for op in ('board','draft','render','mix','verify'):
         q=cmd.add_parser(op)
         q.add_argument('--project',type=Path,default=ASSETS)
@@ -133,6 +135,10 @@ def main():
         opts=dict(tolerance=args.tolerance,feather=args.feather,
                   clean_watermark=not args.no_watermark_clean,
                   sticker_border=args.sticker_border)
+        if args.hole:
+            if args.src.is_dir() or any(not 0 <= v <= 1 for point in args.hole for v in point):
+                p.error('--hole needs one input file and X Y fractions between 0 and 1')
+            opts['extra_seeds']=args.hole
         if args.no_crop:opts['crop']=False
         if args.src.is_dir():
             if args.frame is not None:opts['frame']=args.frame
@@ -162,11 +168,14 @@ def main():
         print(json.dumps(context(),ensure_ascii=False,indent=2))
         return
     if args.op=='new':
+        if args.template=='signal' and not (ASSETS/'signal/story.json').is_file():
+            p.error('Signal needs the standard or full bundle. In core, use your own plates and story.json.')
         out=args.folder.resolve()
         out.mkdir(exist_ok=False,parents=True)
         for n in ('plates','voice','foley'): (out/n).mkdir()
         src=ASSETS if args.template=='reply' else ASSETS/args.template
-        for name in ('film.py','mix.json','story.md'):
+        files = ('story.md',) if args.template=='signal' else ('film.py','mix.json','story.md')
+        for name in files:
             shutil.copyfile(src/name,out/name)
         for opt_name in ('art-prompts.json','story.json','custom_shots.py'):
             if (src/opt_name).exists():
@@ -174,6 +183,12 @@ def main():
         if args.template in ('reply','tide'):
             for sub in ('plates','voice'):
                 shutil.copytree(src/sub,out/sub,dirs_exist_ok=True)
+        elif args.template=='signal':
+            from rt.composer import compile_project
+            from rt.isolate import isolate_image
+            # Keep the original coordinate system for the template's focus points.
+            for name in compile_project(out/'story.json')['plates']:
+                isolate_image(ASSETS/'plates'/f'{name}.png',out/'plates'/f'{name}.png',crop=False)
         elif args.template=='downline':
             for name in ('eye.png','roofs.png'):
                 shutil.copyfile(ASSETS/'plates'/name,out/'plates'/name)

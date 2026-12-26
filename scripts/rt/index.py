@@ -57,6 +57,7 @@ _PALETTE_MOOD = {
     'clay': 'earthy terracotta ochre loss muted olive',
     'marine': 'deep ocean navy aqua coral underwater',
     'news': 'editorial report navy vermilion paper crisp',
+    'fern': 'green mint signal black and white photographic characters monochrome paper',
     'carbon': 'classic 3-ink black vermilion ivory noir',
     'fig': 'intimate memory plum crimson sage warm dusk',
 }
@@ -652,7 +653,7 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
         'composer': 'v6 declarative story.json schema, custom escapes, compose & patch',
         'audio': '1.0x align, 3-act score split, mix.json schema, buses & ducking',
         'isolate': '3 cutout archetypes, cutout_prompt, flood-fill alpha isolation flags',
-        'palettes': 'All 12 6-ink palettes (hex codes) + 12 treatments & scores',
+        'palettes': 'All 6-ink palettes (hex codes) + 12 treatments & scores',
         'qa': 'Pre-vision telemetry (direct.py qa), targeted board --shot, verify',
         'cli': 'All direct.py subcommands & high-leverage flags',
     }
@@ -670,7 +671,7 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
     if key == 'workflow':
         text = (
             "# Studio 6 Workflow\n"
-            "1. Init: `direct.py new ../story --from v6-diorama` (or `plan script.srt --out ../story --motif X`)\n"
+            "1. Init: `direct.py new ../story --from signal` (or `plan script.srt --out ../story --motif X`)\n"
             "2. Assets: `direct.py find <q>` (never read catalog.js); TTS -> `direct.py align raw.wav --project ../story --target 180 --script s.txt --update-mix`; #FFFFFF plates -> `direct.py isolate raw/ ../story/plates/` (`--frame` for 16:9 FG)\n"
             "3. Author: compact `story.json` (80-150L) -> `direct.py compose --project ../story` (emits editable `film.py`+`mix.json`)\n"
             "4. Gate 1 (<2s): `direct.py check --project ../story && direct.py qa --project ../story`\n"
@@ -745,7 +746,8 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
         ), max_sig=44))
         text = (
             "# v6 Declarative Cinema (`story.json` -> `film.py` + `mix.json`)\n"
-            "Schema: `{\"schema\":\"red-thread/6\",\"title\":\"...\",\"palette\":\"mesa\",\"look\":{...},\"audio\":{...},\"shots\":[...]}`\n"
+            "Schema: `{\"schema\":\"red-thread/6\",\"title\":\"...\",\"palette\":\"fern\",\"look\":{...},\"audio\":{...},\"shots\":[...]}`\n"
+            "Directed shot: `{\"id\":\"find\",\"dur\":2,\"hero\":\"eye\",\"focus\":[0.61,0.48],\"target\":\"tower\",\"aim\":[0.17,0.23]}`. Use 0..1 coordinates on cropped art. Optional place, beat (setup/clue/impact/reveal/return), colors (2..4), tr (dive/cut). Omit cam and bg. Directed subjects print black and white. For manual actors use [\"character\",\"face\",800,450,620].\n"
             "Shot keys: `id, dur|frames, palette, bg, cam, time, layers[], split, pip, transition, audio[], grade, vfx, custom, plates[]`\n"
             "Shortcuts: palette slots (`ink/paper/signal/second/highlight/shadow`), depths (`sky/back/mid/hero/near/fore`), animated `[a,b]` or `[[q,v],...]`, escapes `\"custom\":\"fn\"` in `custom_shots.py`.\n"
             f"{sigs}\n"
@@ -766,7 +768,7 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
             "# Cutout Archetypes & Alpha Isolation (`rt.isolate`)\n"
             "Generate on pure `#FFFFFF` via `pipeline.cutout_prompt(archetype, subject, palette)`:\n"
             "1. `foreground_frame` (16:9, z=1.35-1.50): open center, top y<=215 -> `--frame`\n"
-            "2. `hero_prop` (1:1, z=0.95-1.10): warm-white sticker border -> default tight crop\n"
+            "2. `hero_prop` (1:1, z=0.95-1.10): dark contour, no sticker halo -> tight crop. Open enclosed white gaps with --hole X Y (0..1 source fractions, single file)\n"
             "3. `midground_echo` (1:1, z=0.35-0.75): silhouette/memory echo -> default tight crop\n"
             f"{sigs}\n"
             "CLI: `direct.py isolate raw/ ../story/plates/` (auto-detects `fg_*`/`*frame*`/`*gate*`)"
@@ -776,7 +778,7 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
         dir_tree = _parse_rt_ast('direction')
         palettes = _extract_const(ps_tree, 'PALETTES') or {}
         treatments = _extract_const(dir_tree, 'TREATMENTS') or {}
-        lines = ['# 12 Printshop Palettes [ink, paper, signal, second, highlight, shadow]']
+        lines = [f'# {len(palettes)} Printshop Palettes [ink, paper, signal, second, highlight, shadow]']
         for p, inks in palettes.items():
             lines.append(f'- `{p}`: `{inks}`')
         lines.append('Treatments: ' + ', '.join(f'{k}({v[0]}->{v[1]}/{v[2]})' for k, v in treatments.items()))
@@ -794,7 +796,7 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
         text = (
             "# `direct.py` CLI Reference\n"
             "- Discovery: `brief` | `cheat [topic]` | `find [q] [--kind K] [--max-sec S]` | `inspect --project P`\n"
-            "- Authoring: `new DIR [--from starter|tide|reply|downline|v6-diorama]` | `plan SRT/TXT --out DIR --motif M` | `compose --project P` | `patch --project P --shot S --set K=V`\n"
+            "- Authoring: `new DIR [--from signal|starter|tide|reply|downline|v6-diorama]` | `plan SRT/TXT --out DIR --motif M` | `compose --project P` | `patch --project P --shot S --set K=V`\n"
             "- Media prep: `align WAV --project P --target S --script TXT --update-mix` | `isolate SRC DEST [--frame]`\n"
             "- QA & Preview: `check --project P` | `qa --project P [--shot S]` | `board --project P [--shot S] [--times T] [--width W] [--guides] [--labels]` | `draft --project P`\n"
             "- Delivery: `render --project P --stems --compact` | `mix --project P --stems` | `poster --project P` | `verify --project P` | `assemble ch* --out DIR`\n"
@@ -972,7 +974,7 @@ def _iter_package_files(root: Path, tier: str) -> list[Path]:
                 continue
             if top == 'assets':
                 sub = parts[1] if len(parts) > 1 else ''
-                if sub not in ('Manrope.ttf', 'OFL.txt', 'starter', 'v6-diorama', 'foley', 'cut.html'):
+                if sub not in ('Manrope.ttf', 'OFL.txt', 'starter', 'v6-diorama', 'signal', 'plates', 'foley', 'cut.html'):
                     continue
         files.append(rel)
     return files

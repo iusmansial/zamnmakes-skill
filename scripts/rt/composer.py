@@ -36,7 +36,7 @@ DEPTH_ALIASES: dict[str, float] = {
 PALETTE_SLOTS = ('ink', 'paper', 'signal', 'second', 'highlight', 'shadow')
 
 VFX_TRANSITION_NAMES = ('ink_bleed', 'watercolor_wash', 'origami_fold', 'burn_through', 'whip_pan')
-ALL_TRANSITION_NAMES = set(TRANSITIONS) | set(VFX_TRANSITION_NAMES) | {'wipe', 'match', 'door_part', 'cut'}
+ALL_TRANSITION_NAMES = set(TRANSITIONS) | set(VFX_TRANSITION_NAMES) | {'dive', 'wipe', 'match', 'door_part', 'cut'}
 ALL_CURVE_NAMES = set(CURVES) | {'smoothstep', 'spring', 'overshoot', 'anticipation', 'bounce', 'stepped', 'hold_beat'}
 
 _IDENT_RE = re.compile(r'[^a-zA-Z0-9_]+')
@@ -224,8 +224,8 @@ def _normalize_layer(item):
         tag = str(item[0]).strip().lower()
         extra = copy.deepcopy(item[-1]) if len(item) > 1 and isinstance(item[-1], dict) else {}
         args = item[1:-1] if extra else item[1:]
-        if tag == 'cut':
-            d = {'type': 'cut', 'plate': args[0]}
+        if tag in ('cut', 'character'):
+            d = {'type': tag, 'plate': args[0]}
             for k, v in zip(('x', 'y', 'w', 'z'), args[1:]):
                 d[k] = v
         elif tag == 'frame':
@@ -387,10 +387,17 @@ def _expand_shots(spec: dict) -> list[dict]:
         else:
             flat.append(copy.deepcopy(entry))
 
-    return [
+    shots = [
         _normalize_shot(sh, defaults, templates, is_last=(i == len(flat) - 1)) if isinstance(sh, dict) else sh
         for i, sh in enumerate(flat)
     ]
+
+    for i, shot in enumerate(shots):
+        if isinstance(shot, dict) and 'hero' in shot:
+            from .storyboard import direct
+            direct(shot, i, len(shots))
+            shot.setdefault('palette', spec.get('palette', 'fern'))
+    return shots
 
 
 def _collect_plates_from_layers(layers: list[dict] | None) -> list[str]:
@@ -419,6 +426,10 @@ def _collect_plates_from_layers(layers: list[dict] | None) -> list[str]:
 
 def _collect_shot_plates(shot: dict) -> list[str]:
     plates: list[str] = []
+    if 'hero' in shot:
+        for key in ('hero', 'target', 'place'):
+            if key in shot and shot[key] not in plates:
+                plates.append(shot[key])
     for p in shot.get('plates') or []:
         if p not in plates:
             plates.append(str(p))
@@ -482,7 +493,7 @@ def _uses_modules(spec: dict, shots: list[dict]) -> dict[str, bool]:
                 uses_grade = True
             elif lt == 'vfx':
                 uses_vfx = True
-            elif lt == 'cut':
+            elif lt in ('cut', 'character'):
                 if layer.get('blend') or layer.get('rim') or layer.get('boil') or layer.get('misreg'):
                     uses_grade = True
             elif lt == 'pip':
@@ -593,6 +604,8 @@ def validate_spec(spec: dict, project_dir: Path | None = None) -> dict:
                 errors.append(f'Shot {sid!r}: transition must be an object')
             else:
                 tk = str(tr.get('kind', '')).lower()
+                if tk == 'dive' and 'hero' not in sh:
+                    errors.append(f'Shot {sid!r}: dive requires a hero')
                 if tk and tk not in ALL_TRANSITION_NAMES:
                     errors.append(f'Shot {sid!r}: unknown transition kind {tk!r}')
                 td = float(tr.get('dur', tr.get('duration', 0.6)))
@@ -828,7 +841,7 @@ def _emit_layer(lines: list[str], layer: dict, indent: str, *, q_var: str = 'q',
             return repr(default)
         return _scalar_expr(layer[key], q_var=lq, curve_name=cname, span=span)
 
-    if lt == 'cut':
+    if lt in ('cut', 'character'):
         plate = layer['plate']
         z = _depth_val(layer.get('z', 'hero'))
         x_e = expr('x', 800)
@@ -846,7 +859,9 @@ def _emit_layer(lines: list[str], layer: dict, indent: str, *, q_var: str = 'q',
             kw.append(f'shadow={layer["shadow"]!r}')
         if 'blur' in layer:
             kw.append(f'blur={layer["blur"]!r}')
-        if 'tint' in layer:
+        if lt == 'character':
+            kw.append('character=True')
+        elif 'tint' in layer:
             kw.append(f'tint={_color_expr(layer["tint"])}')
         if 'nominal' in layer:
             kw.append(f'nominal={layer["nominal"]!r}')
@@ -862,7 +877,8 @@ def _emit_layer(lines: list[str], layer: dict, indent: str, *, q_var: str = 'q',
             lines.append(f'{inner_indent}with fx.action(d, {act!r}, {lq}, pivot=({x_e}, {y_e})):')
             inner_indent += '    '
 
-        if layer.get('blend') or layer.get('misreg'):
+        # Characters keep the camera and action transforms without colored overprints.
+        if lt == 'cut' and (layer.get('blend') or layer.get('misreg')):
             # Project through cam and draw via grade.ink_cut for risograph overprint.
             lines.append(f'{inner_indent}_sx, _sy, _sc, _vis = cam.project({x_e}, {y_e}, {z!r})')
             ikw = [f'mode={layer.get("blend", "multiply")!r}']
@@ -880,7 +896,7 @@ def _emit_layer(lines: list[str], layer: dict, indent: str, *, q_var: str = 'q',
             else:
                 ikw.append('alpha=_vis')
             lines.append(f'{inner_indent}grade.ink_cut(d, {plate!r}, _sx, _sy, ({w_e}) * _sc, {", ".join(ikw)})')
-        elif layer.get('rim'):
+        elif lt == 'cut' and layer.get('rim'):
             rim = layer['rim'] if isinstance(layer['rim'], dict) else {}
             lines.append(f'{inner_indent}_sx, _sy, _sc, _vis = cam.project({x_e}, {y_e}, {z!r})')
             rkw = [
@@ -1345,7 +1361,12 @@ def _emit_shot_body(lines: list[str], sh: dict, default_pal: str, dur: float, in
         lines.append(f'{indent}ed.split_screen(d, [{", ".join(p_names)}], {", ".join(kw)})')
     else:
         shot_bg = sh.get('bg')
-        _emit_bg(lines, shot_bg, indent)
+        if 'hero' in sh:
+            keys = ('hero', 'beat', 'colors', 'focus', 'target', 'aim', 'place')
+            args = ', '.join(f'{key}={sh[key]!r}' for key in keys if key in sh)
+            lines.append(f'{indent}anchor = storyboard.scene(d, q_eff, pal_name, {args})')
+        else:
+            _emit_bg(lines, shot_bg, indent)
         _emit_camera(lines, sh.get('cam'), indent, q_var='q_eff', t_var='st')
         for layer in sh.get('layers') or []:
             _emit_layer(lines, layer, indent, q_var='q_eff', t_var='st', dur=dur, bg_light=_bg_is_light(shot_bg))
@@ -1448,6 +1469,8 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
         'from rt.press import cut, finish, ramp, thread, circle, wire',
         'from rt import diorama as dio, edit as ed, printshop as fx',
     ]
+    if any('hero' in sh for sh in shots):
+        lines.append('from rt import storyboard')
     if mods['cinema']:
         lines.append('from rt import cinema as cin')
     if mods['type']:
@@ -1534,7 +1557,9 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
             t_start = round(max(0.0, dur - td), 4)
             tr_q = f'ed.ramp_curve(lt, {t_start!r}, {round(dur, 4)!r}, {tr.get("curve", "ease")!r})'
             lines.append(f'    if lt > {t_start!r}:')
-            if tk == 'wipe':
+            if tk == 'dive':
+                lines.append(f'        storyboard.dive(d, {tr_q}, anchor, lambda: {next_fn}(d, shot, t, 0.0), paper)')
+            elif tk == 'wipe':
                 slant = tr.get('slant', -0.3)
                 lines.append(f'        from rt.press import wipe')
                 lines.append(f'        wipe(d, {tr_q}, lambda: {next_fn}(d, shot, t, 0.0), slant={slant!r})')

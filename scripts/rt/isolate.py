@@ -143,6 +143,31 @@ def _dilate_disk(mask, radius):
     return out
 
 
+def _unmatte_edge(arr, mask, bg):
+    """Recover coverage where a scanned edge mixes interior pigment and backdrop.
+
+    Work only on the inside pixel of the flood boundary. Do not erode thin
+    details, enclosed highlights or edges that do not fit a matte mixture.
+    """
+    edge = mask & _dilate_once(~mask)
+    core = mask & ~edge
+    y, x = np.nonzero(edge & _dilate_once(core))
+    if not len(y):
+        return 0
+    weight = _blur3x3(core.astype(np.float32))[y,x]
+    interior = np.stack([_blur3x3(arr[:,:,i]*core.astype(np.float32))[y,x]
+                         for i in range(3)], axis=1) / weight[:,None]
+    pigment = interior - bg
+    observed = arr[y,x,:3].astype(np.float32) - bg
+    strength = (pigment*pigment).sum(axis=1)
+    coverage = (observed*pigment).sum(axis=1) / np.maximum(1, strength)
+    residual = np.abs(observed - pigment*coverage[:,None]).max(axis=1)
+    ok = (strength > 90**2) & (coverage > 0) & (coverage < .95) & (residual < 10)
+    arr[y[ok],x[ok],:3] = np.rint(interior[ok]).astype(np.uint8)
+    arr[y[ok],x[ok],3] = np.rint(255*coverage[ok]).astype(np.uint8)
+    return int(ok.sum())
+
+
 def isolate_array(rgba, *, frame=False, tolerance=26, feather=1.0, clean_watermark=True,
                   crop=None, crop_pad=2, bg_color=(255, 255, 255), extra_seeds=(),
                   sticker_border=0, sticker_color='F7F2E7'):
@@ -151,6 +176,10 @@ def isolate_array(rgba, *, frame=False, tolerance=26, feather=1.0, clean_waterma
     h, w = arr.shape[:2]
     rgb = arr[:, :, :3].astype(np.int16)
     alpha_in = arr[:, :, 3]
+    # Existing transparent cutouts already contain an authored matte. Keying
+    # their white pixels again eats pale contours and softens hair twice.
+    clear_corners = sum(alpha_in[y,x] < 16 for y in (0,-1) for x in (0,-1))
+    native = bool((alpha_in < 16).mean() > .01 and clear_corners >= 2)
 
     if bg_color == 'auto':
         corners = np.array([
@@ -186,18 +215,33 @@ def isolate_array(rgba, *, frame=False, tolerance=26, feather=1.0, clean_waterma
                 if bg_cand[sy, sx]:
                     seeds.append((sx, sy))
 
+    if native:
+        seeds = []  # Only explicit holes should change an existing matte.
     for sx, sy in extra_seeds:
         px = int(round(sx * (w - 1))) if isinstance(sx, float) and 0.0 <= sx <= 1.0 else int(sx)
         py = int(round(sy * (h - 1))) if isinstance(sy, float) and 0.0 <= sy <= 1.0 else int(sy)
         if 0 <= px < w and 0 <= py < h and bg_cand[py, px]:
             seeds.append((px, py))
 
-    bg_mask = _flood_fill_mask(bg_cand, seeds)
-    fg_mask = ~bg_mask & (alpha_in >= 16)
+    if native:
+        fg_mask = alpha_in > 0
+        if seeds:
+            fg_mask &= ~_flood_fill_mask(bg_cand & fg_mask, seeds)
+    else:
+        fg_mask = ~_flood_fill_mask(bg_cand, seeds) & (alpha_in >= 16)
 
     wm_removed = False
     if clean_watermark:
-        fg_mask, wm_removed = _clean_corner_watermark(fg_mask)
+        # Match the QA visibility threshold. Faint fringe pixels can bridge
+        # an otherwise isolated speck to the artwork on transparent input.
+        visible = fg_mask & (alpha_in >= 16)
+        cleaned, wm_removed = _clean_corner_watermark(visible)
+        if wm_removed:
+            fg_mask &= ~(visible & ~cleaned)
+
+    recovered = 0
+    if not native and feather and feather > 0 and not sticker_border and np.all(alpha_in == 255):
+        recovered = _unmatte_edge(arr, fg_mask, bg)
 
     # Optional die-cut paper sticker border around isolated cutouts.
     if sticker_border and sticker_border > 0 and fg_mask.any():
@@ -207,12 +251,13 @@ def isolate_array(rgba, *, frame=False, tolerance=26, feather=1.0, clean_waterma
         arr[rim, 0] = sr
         arr[rim, 1] = sg
         arr[rim, 2] = sb
+        alpha_in[rim] = 255
         fg_mask = expanded
 
     alpha = np.where(fg_mask, alpha_in, 0).astype(np.float32)
 
     # Subtle 1 px edge feathering + gentle white-fringe decontamination along boundary only.
-    if feather and feather > 0 and fg_mask.any():
+    if not native and feather and feather > 0 and fg_mask.any():
         bg_now = ~fg_mask
         fg_edge = fg_mask & _dilate_once(bg_now)
         bg_edge = bg_now & _dilate_once(fg_mask)
@@ -264,6 +309,8 @@ def isolate_array(rgba, *, frame=False, tolerance=26, feather=1.0, clean_waterma
         'cropped': do_crop,
         'frame': bool(frame),
         'watermark_removed': wm_removed,
+        'native_alpha': native,
+        'unmatted_pixels': recovered,
         'transparent_ratio': transparent_ratio,
     }
     return arr, meta

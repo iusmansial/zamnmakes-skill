@@ -4,7 +4,7 @@ from math import cos, radians, sin
 import skia as sk
 from .core import FPS
 from .draw import clamp, ease, lerp
-from .press import cut
+from .press import MONOCHROME, cut
 
 # Canonical depth planes for a 3-5 plane 3D paper-cut shadowbox.
 Z_SKY = 0.25    # Far sky, horizon ridges, distant cities
@@ -205,7 +205,7 @@ def _as_cam(cam):
 
 
 def p_cut(d, cam, file, x, y, width, z=1.0, *, pin=(0.5, 0.5), angle=0.0,
-          alpha=1.0, blur=None, shadow=None, tint=None, nominal=None):
+          alpha=1.0, blur=None, shadow=None, tint=None, nominal=None, character=False):
     """Draw a paper-cut plate with true 3D perspective displacement, depth shadow, and optional DOF."""
     if alpha <= 0 or width <= 0:
         return
@@ -220,12 +220,19 @@ def p_cut(d, cam, file, x, y, width, z=1.0, *, pin=(0.5, 0.5), angle=0.0,
         eff_shadow = c.shadow_for(z, shadow) if shadow > 0 else 0.0
     eff_blur = c.blur_for(z) if blur is None else float(blur)
     # Keep nominal fixed at base width so press.plate caches across dolly frames.
-    cut(
-        d, file, sx, sy, width * scale,
-        pin=pin, angle=angle + c.roll, alpha=eff_alpha,
-        blur=eff_blur, shadow=eff_shadow, tint=tint,
-        nominal=nominal or width,
-    )
+    options = dict(pin=pin, angle=angle + c.roll, alpha=eff_alpha,
+                   blur=eff_blur, shadow=eff_shadow, tint=MONOCHROME if character else tint,
+                   nominal=nominal or width)
+    if character and d.h > d.w:
+        # Keep the projected anchor on the legacy stage. Equalize its axis
+        # scales before rotating the plate, so a face stays in proportion.
+        with d.group(sx, sy):
+            matrix = d.c.getTotalMatrix()
+            sx_len, sy_len = (v.length() for v in matrix.mapVectors([(1, 0), (0, 1)]))
+            d.c.scale(1, sx_len / max(sy_len, 1e-8))
+            cut(d, file, 0, 0, width * scale, **options)
+    else:
+        cut(d, file, sx, sy, width * scale, **options)
 
 
 def check_eyeline_clearance(fg_bottom_y, eyeline_y=None, min_clearance=45.0):

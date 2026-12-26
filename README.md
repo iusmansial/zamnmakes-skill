@@ -14,7 +14,7 @@
 | --- | --- |
 | [Studio 6 System Guide](references/v6-system.md) | Printshop optics (`rt.grade`: overprint inks, misregistration, halftones, 3-act color grade, halation, paper stocks, stepped on-twos), audio-reactive VFX & organic transitions (`rt.vfx`), non-linear editor & splines (`rt.edit`), declarative `story.json` compiler & shot patcher (`rt.composer`), fast CLI discovery (`find`/`cheat`/`inspect`), pre-vision QA (`qa`), targeted `board --shot`, and portable `package` bundles. |
 | [Studio 5 Cinema Guide](references/v5-cinema.md) | Multi-plane 3D diorama camera (`DioramaCam`, `p_cut`, animated rack focus `focus_z`), 3D flips/unfolds/doors (`cinema.py`), Swiss printshop typography (`type.py`), alpha isolation (`isolate.py`), 1.0x voice alignment (`align.py`), pre-flight validation (`check`), and `< 8 MB` 720p + 16:9 poster dual delivery. |
-| [Art direction](references/colour.md) | 12 palettes, 12 story treatments, alternate staging for each beat and editable camera functions. |
+| [Art direction](references/colour.md) | 13 palettes, 12 story treatments, alternate staging for each beat and editable camera functions. |
 | [Motion gallery](assets/motion/index.html) | 266 animated previews. Explore 24 procedural illustrations, 20 transitions, 16 effects and 16 prop movements alongside the original 190 presets (or query instantly via `direct.py find`). |
 | [Listening room](assets/foley/index.html) | 350 effects and 13 scores at 48 kHz. Search visually in the browser or via `direct.py find --kind foley`. |
 | [Cutout table](assets/cut.html) | Prepare separate transparent foreground, subject and background plates. |
@@ -43,6 +43,10 @@ uv run --frozen python scripts/direct.py cheat grade        # printshop optics A
 uv run --frozen python scripts/direct.py find "paper" --kind foley --max-sec 2.0
 uv run --frozen python scripts/direct.py inspect --project assets/tide
 ```
+
+### Start with a visual story
+
+Run `uv run --frozen python scripts/direct.py new ../my-film --from signal` for the six-shot cutout example in the repository or standard bundle. The actors print in black and white while green carries the signal. Follow the eye to the window, dive through a torch lens and look for the same torch in the photograph. Swap the plate names and focal points in `story.json` and run `compose --project ../my-film` before previewing. See [directed shots](references/v6-system.md#directed-shots) for a minimal example.
 
 ### Start a declarative Studio 6 diorama film (or copy the demo)
 

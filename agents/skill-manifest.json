@@ -10,7 +10,7 @@
   "dependencies": ["av==16.1.0", "skia-python==144.1", "numpy==2.4.6", "soundfile==0.14.0"],
   "system_tools": ["ffmpeg", "uv"],
   "identity": {
-    "aesthetic": "02 photographic halftone paper-cutouts + 04 Swiss risograph screen print + 6-ink palettes + tactile paper grain across 3-5 3D shadowbox depth planes",
+    "aesthetic": "02 black-and-white photographic characters and green signals + 04 Swiss risograph screen print + 2–4 colors per beat + tactile paper grain across 3-5 3D shadowbox depth planes",
     "stage": [1600, 900],
     "fps": 30,
     "audio_hz": 48000
@@ -36,7 +36,7 @@
   },
   "packaging_tiers": {
     "core": "Scripts, skill router, manifests, font, starter & v6-diorama templates (~1.2 MB)",
-    "standard": "Core + 363 48 kHz foley & score WAVs + cutout tool (~145 MB)",
+    "standard": "Core + Signal starter and photographic plates, 363 audio clips and cutout tool",
     "full": "Complete repository bundle with motion preview strips & demo films (~225 MB)"
   }
 }

@@ -117,7 +117,8 @@ class Studio(unittest.TestCase):
         self.assertEqual(set(TREATMENTS),set(vignettes.PAIRS))
         self.assertEqual(len(vignettes.NAMES),24)
         from rt.printshop import PALETTES
-        self.assertEqual(len(PALETTES),12)
+        self.assertEqual(len(PALETTES),13)
+        self.assertEqual(PALETTES['fern'].split()[2:4], ['009663', '63F5A8'])
         self.assertEqual(len({v[2] for v in TREATMENTS.values()}),12)
         for a,b,key,*_ in TREATMENTS.values():
             self.assertIn(a,PALETTES)

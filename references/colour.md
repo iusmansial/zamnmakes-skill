@@ -4,6 +4,8 @@
 
 The texture and the editing are the through line. Change the inks, setting, geometry, camera and even the way a scene is drawn when the story calls for it. The classic [style card](style.json) specifies the three inks for The Reply. Use [printshop.py](../scripts/rt/printshop.py) for the full set.
 
+For new directed stories, start with `fern`. Keep people in neutral black and white. Use green to lead the eye between plates, reserving mint for the answer or a change in meaning. Keep the original motion and halftone shading when changing palettes.
+
 ## Design a visual score
 
 Before generating art, write a row for each change in the audience's understanding. Use a small table in story.md with time, spoken thought, expected image, surprising action, colour or light, and sound. Draw a clear path for the viewer's gaze over the cut. Protect the spoken phrase even if several things happen inside it.

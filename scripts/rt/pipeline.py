@@ -59,9 +59,11 @@ def cutout_prompt(archetype, subject, palette_name='mesa'):
         raise KeyError(f'Unknown archetype {archetype!r}; choose from {list(ARCHETYPES)}')
     inks = palette(palette_name)
     hex_str = ', '.join(f'#{c}' for c in inks[:5])
+    treatment = ('Neutral black and white photographic print, no colored inks or color cast'
+                 if archetype == 'hero_prop' else f'Printshop palette ({palette_name}: {hex_str})')
     base = (
         f'Risograph screen-print and tactile photographic paper-cutout illustration of {subject}. '
-        f'Coarse halftone ink grain, hand-cut scissor edges, printshop palette ({palette_name}: {hex_str}). '
+        f'Coarse halftone ink grain, hand-cut scissor edges. {treatment}. '
         f'Strictly isolated on a flat, pure solid #FFFFFF white background. '
         f'No cast shadows on the backdrop, no text, no watermark, no background scenery.'
     )
@@ -74,7 +76,7 @@ def cutout_prompt(archetype, subject, palette_name='mesa'):
         )
     if archetype == 'hero_prop':
         return (
-            f'1:1 centered hero subject cutout of {subject} with a crisp, thick warm-white die-cut paper sticker border '
+            f'1:1 centered hero subject cutout of {subject} with a crisp continuous dark contour, no white border, no loose specks, '
             f'and rich halftone ink detail, generous pure #FFFFFF margin on all four sides. '
             + base
         )
