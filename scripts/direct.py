@@ -29,13 +29,18 @@ def main():
     chk.add_argument('--project',type=Path,default=ASSETS)
     aln=cmd.add_parser('align',help='Convert raw narration to 48 kHz 24-bit PCM, slice phrases, insert reveal pauses, and generate SRT')
     aln.add_argument('audio',type=Path)
-    aln.add_argument('--project',type=Path,required=True)
-    aln.add_argument('--target',type=float,required=True,help='Target film runtime in seconds (e.g. 180.0)')
     aln.add_argument('--script',type=Path,help='Optional script text file for automatic captions.srt generation')
-    aln.add_argument('--reveals',help='Optional comma-separated 0-based phrase indices before which reveal pauses land')
-    aln.add_argument('--pause',type=float,default=1.8,help='Quiet reveal pause length in seconds (1.4-2.2)')
-    aln.add_argument('--lead-in',type=float,default=0.6)
-    aln.add_argument('--tail-out',type=float,default=2.0)
+    nar=cmd.add_parser('narrate',help='Synthesize one local voice take per script line and align captions and shots')
+    nar.add_argument('script',type=Path)
+    nar.add_argument('--voice',default='af_heart')
+    nar.add_argument('--lang',default='en-us')
+    for op in (aln,nar):
+        op.add_argument('--project',type=Path,required=True)
+        op.add_argument('--target',type=float,required=True,help='Target film runtime in seconds (e.g. 180.0)')
+        op.add_argument('--reveals',help='Optional comma-separated 0-based phrase indices before which reveal pauses land')
+        op.add_argument('--pause',type=float,default=1.8,help='Quiet reveal pause length in seconds (1.4-2.2)')
+        op.add_argument('--lead-in',type=float,default=0.6)
+        op.add_argument('--tail-out',type=float,default=2.0)
     aln.add_argument('--channels',type=int,choices=[1,2],default=1)
     aln.add_argument('--update-mix',action='store_true',help='Write computed narration array into project mix.json')
     iso=cmd.add_parser('isolate',help='Flood-fill transparent PNG cutout extraction with watermark cleanup and edge feathering')
@@ -90,6 +95,8 @@ def main():
             q.add_argument('--times',help='Render exact comma-separated timestamps in seconds (e.g. 1.2,4.5,8.0)')
             q.add_argument('--width',type=int,default=544,help='Panel tile width in px (default 544; use 384 for compact QA)')
         if op in ('render','mix','draft'):q.add_argument('--stems',action='store_true')
+        if op in ('render','mix','draft','verify'):
+            q.add_argument('--allow-no-voice',action='store_true',help='Allow an intentionally unvoiced project')
         if op=='render':
             q.add_argument('--compact',action='store_true',help='Also export 720p <8 MB Drive-ready MP4 (+faststart) and 16:9 poster')
             q.add_argument('--max-mb',type=float,default=8.0)
@@ -119,12 +126,17 @@ def main():
         print(json.dumps(report,indent=2,ensure_ascii=False))
         if not report['ok']:raise SystemExit(1)
         return
+    if args.op in ('align','narrate'):
+        args.reveals=[int(v.strip()) for v in args.reveals.split(',') if v.strip()] if args.reveals else None
+    if args.op=='narrate':
+        from rt.narrate import narrate
+        print(json.dumps(narrate(args),indent=2))
+        return
     if args.op=='align':
         from rt.align import align_narration
-        revs=[int(v.strip()) for v in args.reveals.split(',') if v.strip()] if args.reveals else None
         report=align_narration(
             args.audio,args.project,args.target,
-            script=args.script,reveal_indices=revs,reveal_pause=args.pause,
+            script=args.script,reveal_indices=args.reveals,reveal_pause=args.pause,
             lead_in=args.lead_in,tail_out=args.tail_out,
             update_mix=args.update_mix,channels=args.channels,
         )
@@ -174,7 +186,7 @@ def main():
         out.mkdir(exist_ok=False,parents=True)
         for n in ('plates','voice','foley'): (out/n).mkdir()
         src=ASSETS if args.template=='reply' else ASSETS/args.template
-        files = ('story.md',) if args.template=='signal' else ('film.py','mix.json','story.md')
+        files = ('story.md','script.txt') if args.template=='signal' else ('film.py','mix.json','story.md')
         for name in files:
             shutil.copyfile(src/name,out/name)
         for opt_name in ('art-prompts.json','story.json','custom_shots.py'):
@@ -205,6 +217,9 @@ def main():
         times=[float(v.strip()) for v in args.times.split(',') if v.strip()] if args.times else None
         board(m,out/'board.jpg',w=args.width,cols=args.cols,guides=args.guides,labels=args.labels,shots_filter=args.shot,times=times)
         return
+    from rt.pipeline import voice_issue
+    issue=voice_issue(folder,m,allow_no_voice=args.allow_no_voice)
+    if issue:p.error(issue)
     draft=args.op=='draft'
     w=(360 if draft else 1080) if portrait(m) else (640 if draft else 1920)
     h=frame_height(m,w)

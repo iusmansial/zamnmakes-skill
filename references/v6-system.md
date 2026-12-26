@@ -1,6 +1,6 @@
 # Red Thread Studio 6 — System Architecture & Token-Efficiency Guide
 
-Studio 6 (`v6.0.0`) builds directly on Studio 4/5 with **zero new third-party dependencies** (pure Python 3.11+ + `skia-python` + `numpy` + `soundfile` + `av` + FFmpeg), preserving 100% backwards compatibility with all v4/v5 projects while adding six modular engines in `scripts/rt/`:
+Studio 6 builds on Studio 4 and 5 with Python 3.11 or 3.12, Skia, NumPy, SoundFile, PyAV and FFmpeg. The optional local narrator uses Kokoro. See [voice direction](#voice-direction) for the setup and example.
 
 | Module | CLI Entry | Role |
 | --- | --- | --- |
@@ -12,6 +12,58 @@ Studio 6 (`v6.0.0`) builds directly on Studio 4/5 with **zero new third-party de
 | `rt.qa` | `qa` | Deterministic pre-vision CPU QA telemetry (<2 s, <=150 tok): unisolated `#FFFFFF` white-box check, alpha halo detection, stray corner watermark check, foreground eyeline occlusion (`y <= 215`), Skia save-stack balance, dead/frozen frames, contrast/subtitle legibility, 3-act color-temperature arc, and pacing |
 
 ---
+
+## Voice direction
+
+At the start of a new video, ask for the missing theme or mood and accent colors in one message. If the user already chose a palette, keep it. If they delegate, select a theme and use green on ivory with black-and-white people. Save the creative brief in the episode's `story.md`.
+
+### First narrated edit
+
+Use the standard or full bundle for this 15-second example. All commands below run from the checkout. Use a new destination.
+
+```sh
+uv run --frozen python scripts/direct.py new ../light --from signal
+uv run --frozen python scripts/direct.py narrate ../light/script.txt --project ../light --target 15
+uv run --frozen python scripts/direct.py compose --project ../light
+uv run --frozen python scripts/direct.py check --project ../light
+uv run --frozen python scripts/direct.py qa --project ../light
+uv run --frozen python scripts/direct.py board --project ../light --labels
+uv run --frozen python scripts/direct.py draft --project ../light --stems
+```
+
+For a new story, replace the six sample lines and images. Write a line for each spoken beat. Record before animating. The first `narrate` run uses uv to load the optional kokoro-onnx 0.7.0 runtime. It downloads two [Kokoro v1.0 files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) totaling about 338 MiB. It checks their SHA-256 digests and caches them in `.local-media/kokoro`. Set `RT_KOKORO_DIR` to reuse a local directory containing both files. The script and speech stay local. The default English voice is `af_heart`, with the same synthesis pace as *The Green Bag*. Use `--voice` and `--lang` for another supported pair. Each nonempty line becomes one take including any pauses within it.
+
+For supplied audio or a host-generated read, replace the narrate command with the following. The aligner locates pauses in the recording. Check the detected phrase boundaries and captions by ear. These can differ from written line breaks.
+
+```sh
+uv run --frozen python scripts/direct.py align ../read.wav --script ../light/script.txt --project ../light --target 15 --update-mix
+```
+
+Both routes preserve the recorded speech at 1.0× and place it in the requested runtime. Leave room for silence, especially before a reveal. `--reveals 4` inserts a pause before the fifth phrase using the aligner's zero-based index. If the words run long, shorten the script and record again.
+
+### Direct the shots to the read
+
+After every take, run `compose` on declarative projects. It reads the aligned `narration` and `voice_target` in `mix.json`, then prints `shot_starts` in seconds. Shot lengths follow the voice even when the template still has `dur` or `frames`. With one shot per phrase, the first shot includes the lead-in, later cuts land at phrase starts rounded to the nearest frame, and the last shot holds through the tail. With fewer shots the compiler groups phrases. Extra shots share a phrase's time. The camera, normalized layer motion, transitions and shot-relative sounds follow the new edit. Check any hard-coded seconds within a shot against its new length.
+
+To highlight a word, listen for its offset from the start of the phrase and put the cut there. For example, the following shots use two spoken lines. The first line gets a second angle 0.8 seconds in. A reaction starts just before the second line.
+
+```json
+{
+  "palette": "fern",
+  "accents": ["295CDC", "FFB634"],
+  "shots": [
+    {"id":"notice","hero":"eye","tr":"cut"},
+    {"id":"look","hero":"torch","cue":1,"cue_offset":0.8,"tr":"cut"},
+    {"id":"reply","hero":"room","cue":2,"cue_offset":-0.15,"beat":"reveal"}
+  ]
+}
+```
+
+Shot `cue` numbers start at **1**. Offsets are seconds. Keep the first shot at zero and all cuts in order. Use one or two six-digit RGB values without a leading hash in `accents`. The first selects the signal ink and the second supplies an optional reveal ink. The people stay neutral. If only one accent is supplied, use it for both. Omit the field to inherit the palette.
+
+For a manually timed declarative edit, set `audio.voice.timing` to `manual`, supply shot durations and line up motion yourself. For a hand-written film, use the third value in each `[source_start, source_end, timeline_at]` triple in `mix.json` as the phrase entrance. Keep `voice/voice.wav` with the project. The mix places those takes on the timeline and ducks the other buses during speech.
+
+Inspect the board, listen to the draft, then run `render --stems --compact` and `verify` with the same project. Review the actual MP4 at the opening, reveal and ending. A missing take blocks drafts and final delivery. Only use `--allow-no-voice` on draft, render, mix and verify if the user requested an unvoiced film.
 
 ## Directed shots
 

@@ -11,7 +11,7 @@ import skia as sk
 import soundfile as sf
 from .align import to_pcm48
 from .chapters import cues
-from .core import ASSETS, FPS, RATE, checksum, load
+from .core import ASSETS, FPS, RATE, checksum, digest, load
 from .delivery import ff
 from .diorama import ARCHETYPES
 from .draw import Stage
@@ -374,6 +374,25 @@ def union_transition_deps(mod, folder=None):
     }
 
 
+def voice_issue(folder, mod, *, allow_no_voice=False):
+    """Catch an unvoiced project or stale picture timing before rendering frames."""
+    if not (folder / 'mix.json').is_file():
+        return 'Missing mix.json. Prepare the soundtrack before rendering.'
+    mix = load(folder / 'mix.json')
+    cues = mix.get('narration')
+    if not cues:
+        if allow_no_voice:
+            return None
+        return ('Missing voiceover. Run narrate or align --update-mix, then compose for story.json projects. '
+                'Use --allow-no-voice only for an intentionally unvoiced film.')
+    if not (folder / 'voice/voice.wav').is_file():
+        return 'Missing voice/voice.wav. Record or generate the narration first.'
+    if (folder / 'story.json').is_file() and ('voice_target' in mix or hasattr(mod, 'VOICE_TIMING')):
+        if digest([mix.get('voice_target'), cues]) != getattr(mod, 'VOICE_TIMING', None):
+            return 'Narration timing changed. Run compose again to synchronize the animation.'
+    return None
+
+
 def validate_audio(folder, seconds=None):
     """Verify every mix.json audio clip exists, is 48 kHz mono/stereo, and has strictly valid trim/sync bounds."""
     folder = Path(folder)
@@ -522,6 +541,10 @@ def validate_project(folder):
     else:
         try:
             mod = episode(folder)
+            if (folder / 'mix.json').is_file():
+                issue = voice_issue(folder, mod)
+                if issue:
+                    warnings.append(issue)
             shots, _, dep_info = union_transition_deps(mod, folder)
             auto_unioned = dep_info['auto_unioned']
             shot_count = len(shots)

@@ -89,13 +89,15 @@ def _link(d, start, end, q, color, beam):
 
 
 def scene(d, q, pal, hero, beat, colors, *, focus=(.5,.5), target=None,
-          aim=(.5,.5), place=None):
+          aim=(.5,.5), place=None, accents=None):
     """Return the projected point in the composer's 1600x900 coordinate system."""
     ink, paper, signal, second, _, _ = palette(pal)
+    if accents:
+        signal, second = accents[0], accents[-1]
+    elif second in (ink, paper, signal):
+        second = '238A89'  # carbon has no secondary ink
     if colors == 2:
         signal = ink
-    if second in (ink, paper, signal):
-        second = '238A89'  # carbon has no secondary ink
     vertical = d.h > d.w
     w, h = (900, 1600) if vertical else (1600, 900)
     dark = beat == 'reveal'

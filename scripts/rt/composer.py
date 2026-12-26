@@ -356,6 +356,79 @@ def _normalize_shot(sh: dict, defaults: dict, templates: dict, *, is_last: bool)
     return merged
 
 
+def _voice_spec(spec, project_dir):
+    """Read an aligned take before expanding shots. Older mixes retain authored timing."""
+    audio = spec.get('audio') or {}
+    voice = audio.get('voice') or {}
+    if not project_dir or voice.get('narration'):
+        return spec
+    path = Path(project_dir) / 'mix.json'
+    if not path.is_file():
+        return spec
+    mix = load(path)
+    if 'voice_target' not in mix:
+        return spec
+    voice = dict(voice, narration=mix['narration'], target=mix['voice_target'])
+    return dict(spec, audio=dict(audio, voice=voice))
+
+
+def _voice_frames(shots, voice, fps):
+    """Place cuts at absolute phrase boundaries, rounding each boundary only once."""
+    cues = voice.get('narration') or []
+    target = voice.get('target')
+    if voice.get('timing', 'auto') not in ('auto', 'manual'):
+        raise ValueError('audio.voice.timing must be auto or manual')
+    if target is None or voice.get('timing') == 'manual':
+        if any('cue' in shot or 'cue_offset' in shot for shot in shots):
+            raise ValueError('Shot cues need narrate or align --update-mix before compose')
+        return
+    if not cues or fps != FPS:
+        raise ValueError('Voice timing needs aligned narration and 30 fps')
+    end = round(float(target) * fps)
+    times = []
+    for lo, hi, at in cues:
+        if not (0 <= lo < hi and 0 <= at and at + hi - lo <= end / fps + .001):
+            raise ValueError('Narration exceeds the edit. Check the target and speech duration')
+        if times and at <= times[-1]:
+            raise ValueError('Narration cues must be in playback order')
+        times.append(at)
+    times.append(end / fps)
+
+    # When a line has two shots, subdivide its own time, including its reaction pause.
+    # With fewer shots than lines, group whole phrases under the same camera.
+    count = len(shots)
+    if count <= len(cues):
+        starts = [times[i * len(cues) // count] for i in range(count)]
+    else:
+        starts = []
+        for i, (a, b) in enumerate(zip(times, times[1:])):
+            # Keep every phrase entrance, even when the shot count is not a multiple.
+            n = round((i+1)*count/len(cues)) - round(i*count/len(cues))
+            starts.extend(a + (b-a)*j/n for j in range(n))
+    cuts = [0]
+    for i, shot in enumerate(shots):
+        cue = shot.get('cue')
+        offset = shot.get('cue_offset', 0)
+        if type(offset) not in (float, int) or not math.isfinite(offset):
+            raise ValueError('cue_offset must be a finite number of seconds')
+        if 'cue' in shot:
+            if type(cue) is not int or not 1 <= cue <= len(cues):
+                raise ValueError(f"Shot {shot.get('id')}: cue must be 1..{len(cues)}")
+            at = times[cue-1]
+        else:
+            at = starts[i]
+        if i == 0:
+            if cue not in (None, 1) or offset:
+                raise ValueError('The opening shot starts at frame zero and includes the lead-in')
+            continue
+        cuts.append(round((at + float(offset)) * fps))
+    cuts.append(end)
+    for shot, a, b in zip(shots, cuts, cuts[1:]):
+        if b <= a:
+            raise ValueError(f"Check cue order and offsets near {shot.get('id')!r}")
+        shot['frames'] = b - a
+
+
 def _expand_shots(spec: dict) -> list[dict]:
     """Expand beat_montage macros, film defaults/templates, and terse shorthands into normalized shots."""
     fps = int(spec.get('fps', FPS))
@@ -392,8 +465,19 @@ def _expand_shots(spec: dict) -> list[dict]:
         for i, sh in enumerate(flat)
     ]
 
+    if shots and all(isinstance(sh, dict) for sh in shots):
+        _voice_frames(shots, (spec.get('audio') or {}).get('voice') or {}, fps)
     for i, shot in enumerate(shots):
-        if isinstance(shot, dict) and 'hero' in shot:
+        if not isinstance(shot, dict):
+            continue
+        if 'accents' in spec:
+            shot.setdefault('accents', spec['accents'])
+        if 'accents' in shot:
+            inks = shot['accents']
+            if (not isinstance(inks, list) or len(inks) not in (1, 2)
+                    or not all(isinstance(c, str) and re.fullmatch('[0-9a-fA-F]{6}', c) for c in inks)):
+                raise ValueError('accents must contain one or two six-digit RGB hex strings')
+        if 'hero' in shot:
             from .storyboard import direct
             direct(shot, i, len(shots))
             shot.setdefault('palette', spec.get('palette', 'fern'))
@@ -1294,6 +1378,10 @@ def _emit_shot_body(lines: list[str], sh: dict, default_pal: str, dur: float, in
     lines.append(f'{indent}pal_name = {pal!r}')
     lines.append(f'{indent}ink, paper, signal, second, highlight, shadow = fx.palette(pal_name)')
 
+    if sh.get('accents'):
+        inks = sh['accents']
+        lines.append(f'{indent}signal, second = {inks[0]!r}, {inks[-1]!r}')
+
     # Shot-local time remapping (speed_ramp, freeze_frame, or stepped_fps).
     time_spec = sh.get('time') or {}
     lines.append(f'{indent}lt = q * {round(dur, 4)!r}')
@@ -1362,7 +1450,7 @@ def _emit_shot_body(lines: list[str], sh: dict, default_pal: str, dur: float, in
     else:
         shot_bg = sh.get('bg')
         if 'hero' in sh:
-            keys = ('hero', 'beat', 'colors', 'focus', 'target', 'aim', 'place')
+            keys = ('hero', 'beat', 'colors', 'focus', 'target', 'aim', 'place', 'accents')
             args = ', '.join(f'{key}={sh[key]!r}' for key in keys if key in sh)
             lines.append(f'{indent}anchor = storyboard.scene(d, q_eff, pal_name, {args})')
         else:
@@ -1508,6 +1596,10 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
     if spec.get('aspect_ratio') == '9:16':
         lines.append("ASPECT_RATIO = '9:16'")
         lines.append(f"MOTION = {_motion_mode(spec)!r}")
+    voice_cfg = (spec.get('audio') or {}).get('voice') or {}
+    if 'target' in voice_cfg:
+        key = digest([voice_cfg['target'], voice_cfg['narration']])
+        lines.append(f'VOICE_TIMING = {key!r}')
     lines.extend(['', 'LOCAL_EDITS = True', 'SHOTS = ['])
     for info in timeline_meta:
         lines.append(f"    ({info['id']!r}, {info['start_f']}, {info['end_f']}, {info['plates']!r}),")
@@ -1657,11 +1749,12 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
 
     # Compile mix.json from top-level audio + shot-relative audio cues (with J-cut/L-cut resolution).
     audio_cfg = spec.get('audio') or {}
-    voice_cfg = audio_cfg.get('voice') or {}
     mix_dict: dict = {
         'narration': list(voice_cfg.get('narration') or []),
         'events': [],
     }
+    if 'target' in voice_cfg:
+        mix_dict['voice_target'] = voice_cfg['target']
     if 'continuous_gain' in voice_cfg:
         mix_dict['continuous_gain'] = float(voice_cfg['continuous_gain'])
     if 'voice_fx' in voice_cfg and voice_cfg['voice_fx']:
@@ -1769,6 +1862,8 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
         'film_lines': len(film_py.splitlines()),
         'film_bytes': len(film_py.encode('utf-8')),
     }
+    if 'target' in voice_cfg:
+        manifest['shot_starts'] = {info['id']: info['start_s'] for info in timeline_meta}
     return film_py, mix_dict, manifest
 
 
@@ -1780,6 +1875,8 @@ def compile_project(spec_path: Path | str, project_dir: Path | None = None, *,
     raw_text = sp.read_text(encoding='utf-8')
     spec = json.loads(raw_text)
 
+    if keep_narration:
+        spec = _voice_spec(spec, proj)
     film_py, mix_dict, manifest = compile_spec(spec, project_dir=proj)
 
     # Preserve aligned narration from existing mix.json when story.json omits audio.voice.
@@ -1997,7 +2094,7 @@ def patch_spec(spec_path: Path | str, *, shot_id: str | None = None,
             _deep_merge(target, patch_json)
 
     # Validate before touching disk.
-    check_res = validate_spec(updated, project_dir=proj)
+    check_res = validate_spec(_voice_spec(updated, proj), project_dir=proj)
     if not check_res['ok']:
         raise ValueError('Patched story.json failed validation: ' + '; '.join(check_res['errors']))
 
@@ -2061,7 +2158,7 @@ def _cmd_compose(args) -> None:
         spec = scaffold_spec(args.title or proj.name.upper(), seconds=args.seconds, palette=args.palette)
         _atomic_write(spec_path, format_story_json(spec))
     if args.check_only:
-        res = validate_spec(load(spec_path), project_dir=proj)
+        res = validate_spec(_voice_spec(load(spec_path), proj), project_dir=proj)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         if not res['ok']:
             raise SystemExit(1)

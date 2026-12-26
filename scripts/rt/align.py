@@ -317,20 +317,23 @@ def build_captions(narration, script=None, *, max_chars=46):
 
 def align_narration(src_audio, project_dir, target_seconds, *, script=None,
                     reveal_indices=None, reveal_pause=1.8, lead_in=0.6, tail_out=2.0,
-                    update_mix=False, channels=1, **detect_kwargs):
+                    update_mix=False, channels=1, phrases=None, **detect_kwargs):
     """End-to-end voice alignment: PCM48 conversion, RMS slicing, pause insertion, and SRT export."""
     project_dir = Path(project_dir)
     voice_dir = project_dir / 'voice'
     voice_dir.mkdir(parents=True, exist_ok=True)
     wav_dest = voice_dir / 'voice.wav'
-    to_pcm48(src_audio, wav_dest, channels=channels)
-
-    phrases = detect_phrases(wav_dest, **detect_kwargs)
-    narration, pauses = compute_timeline(
-        phrases, target_seconds,
-        lead_in=lead_in, tail_out=tail_out,
-        reveal_indices=reveal_indices, reveal_pause=reveal_pause,
-    )
+    # A bad or overlong take must not replace a previously aligned performance.
+    with TemporaryDirectory(dir=voice_dir) as tmp:
+        take = to_pcm48(src_audio, Path(tmp) / 'take.wav', channels=channels)
+        if phrases is None:
+            phrases = detect_phrases(take, **detect_kwargs)
+        narration, pauses = compute_timeline(
+            phrases, target_seconds,
+            lead_in=lead_in, tail_out=tail_out,
+            reveal_indices=reveal_indices, reveal_pause=reveal_pause,
+        )
+        take.replace(wav_dest)
 
     srt_dest = None
     srt_text = ''
@@ -346,6 +349,7 @@ def align_narration(src_audio, project_dir, target_seconds, *, script=None,
         cfg = load(mix_path) if mix_path.is_file() else {'narration': [], 'events': []}
         cfg.pop('continuous_gain', None)
         cfg['narration'] = narration
+        cfg['voice_target'] = float(target_seconds)
         mix_path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 
     spoken = round(sum(hi - lo for lo, hi, _ in narration), 3)

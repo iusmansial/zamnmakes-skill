@@ -10,7 +10,7 @@
   "dependencies": ["av==16.1.0", "skia-python==144.1", "numpy==2.4.6", "soundfile==0.14.0"],
   "system_tools": ["ffmpeg", "uv"],
   "identity": {
-    "aesthetic": "02 black-and-white photographic characters and green signals + 04 Swiss risograph screen print + 2–4 colors per beat + tactile paper grain across 3-5 3D shadowbox depth planes",
+    "aesthetic": "02 black-and-white photographic characters and user-selected accents (green by default) + 04 Swiss risograph screen print + 2–4 colors per beat + tactile paper grain across 3-5 3D shadowbox depth planes",
     "stage": [1600, 900],
     "fps": 30,
     "audio_hz": 48000
@@ -18,7 +18,7 @@
   "cli_capabilities": {
     "discovery": ["brief", "cheat", "find", "inspect", "doctor"],
     "authoring": ["new", "plan", "compose", "patch"],
-    "media_prep": ["align", "isolate"],
+    "media_prep": ["narrate", "align", "isolate"],
     "qa_preview": ["check", "qa", "board", "draft"],
     "delivery": ["render", "mix", "poster", "verify", "assemble", "watch"],
     "operations": ["enqueue", "work", "status", "pause", "resume", "retry", "remember", "package"]
@@ -28,6 +28,8 @@
     "edit", "composer", "audio", "isolate", "palettes", "qa", "cli"
   ],
   "workspace_protocol": {
+    "brief": "Ask together for missing theme and accent colors",
+    "voiceover": "Default on. Align the take before composing shot timing.",
     "declarative_spec": "story.json",
     "compiled_picture": "film.py",
     "audio_mix": "mix.json",

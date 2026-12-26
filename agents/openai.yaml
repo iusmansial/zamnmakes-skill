@@ -1,4 +1,4 @@
 interface:
   display_name: "Red Thread Studio 6"
   short_description: "Direct multi-plane 3D risograph paper-cut films with printshop optics, audio-reactive VFX, declarative story.json, and pre-vision QA"
-  default_prompt: "Use $red-thread to direct a multi-plane 3D paper-cut film with black-and-white characters, green signals, story.json, printshop optics, native voice/score, pre-vision QA, and verified dual delivery."
+  default_prompt: "Use $red-thread to make a narrated paper-cut film. Ask me for any missing theme and accent colors together. Keep the characters black and white. Record the voiceover first, time the animation and reveals to the read, and verify the exported audio."

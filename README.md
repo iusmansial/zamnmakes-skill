@@ -1,6 +1,6 @@
 # Red Thread Studio 6
 
-**Multi-Plane 3D Paper-Cut Cinema, Printshop Optics & Token-Efficient Studio.** Direct a story with your agent using compact declarative `story.json` specs (or direct Python), native host voice/music/cutout art, real risograph printshop optics, audio-reactive VFX, non-linear camera rigs, and deterministic pre-vision QA — rendered locally on CPU with zero new dependencies and 100% backwards compatibility for Studio 4 and Studio 5 projects.
+Direct a narrated paper-cut film with black-and-white characters, risograph textures and layered camera moves. The skill asks for the theme and accent colors, records the voiceover, then times the animation to the read. Choose a palette or leave the accents to the default fern green.
 
 [![Play A Thousand Miles. A girl holds a seashell against an orange desert sky.](references/showcase/tide.webp)](https://raw.githubusercontent.com/iusmansial/zamnmakes-skill/main/references/showcase/tide.mp4)
 
@@ -24,7 +24,7 @@ The shared style pairs photographic halftone cutouts and torn edges **(02)** wit
 
 ## Run it locally
 
-Install [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/) with AAC, `mov_text`, `ebur128` and `alimiter`. Use Python 3.11 or 3.12. The supplied films render locally on CPU without a service key. New images, voices, and original scores come directly from your host environment's native multimodal tools.
+Install [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/) with AAC, `mov_text`, `ebur128` and `alimiter`. Use Python 3.11 or 3.12. The supplied films render locally on CPU without a service key. Use a supplied recording, the local Kokoro narrator or your host's voice tools. The first local narration downloads about 338 MiB of model files plus the optional runtime. Your script stays local.
 
 ```sh
 git clone --depth 1 https://github.com/iusmansial/zamnmakes-skill.git .agents/skills/red-thread
@@ -44,16 +44,14 @@ uv run --frozen python scripts/direct.py find "paper" --kind foley --max-sec 2.0
 uv run --frozen python scripts/direct.py inspect --project assets/tide
 ```
 
-### Start with a visual story
+### Start with a narrated story
 
-Run `uv run --frozen python scripts/direct.py new ../my-film --from signal` for the six-shot cutout example in the repository or standard bundle. The actors print in black and white while green carries the signal. Follow the eye to the window, dive through a torch lens and look for the same torch in the photograph. Swap the plate names and focal points in `story.json` and run `compose --project ../my-film` before previewing. See [directed shots](references/v6-system.md#directed-shots) for a minimal example.
-
-### Start a declarative Studio 6 diorama film (or copy the demo)
-
-Run from the skill directory. Use fresh project paths outside the checkout. Only run trusted projects because `film.py` is executable Python.
+Follow the [voice direction guide](references/v6-system.md#voice-direction) for a recorded voice, custom colors or cuts on specific words. This example includes six sample lines and six shots. Replace the script, art and shots for each new story. Use a fresh destination outside the checkout. Only run trusted episodes because `film.py` is executable Python.
 
 ```sh
-uv run --frozen python scripts/direct.py new ../my-film --from v6-diorama
+uv run --frozen python scripts/direct.py new ../my-film --from signal
+uv run --frozen python scripts/direct.py narrate ../my-film/script.txt --project ../my-film --target 15
+uv run --frozen python scripts/direct.py compose --project ../my-film
 uv run --frozen python scripts/direct.py check --project ../my-film
 uv run --frozen python scripts/direct.py qa --project ../my-film
 uv run --frozen python scripts/direct.py board --project ../my-film --labels
@@ -61,13 +59,15 @@ uv run --frozen python scripts/direct.py render --project ../my-film --stems --c
 uv run --frozen python scripts/direct.py verify --project ../my-film
 ```
 
-Patch a single shot and re-verify in under a second (only that 1 shot rebuilds in `build/reel/`):
+Patch one shot and review the framing.
 
 ```sh
-uv run --frozen python scripts/direct.py patch --project ../my-film --shot Opening --set palette=marine
-uv run --frozen python scripts/direct.py qa --project ../my-film --shot Opening
-uv run --frozen python scripts/direct.py board --project ../my-film --shot Opening --guides --labels
+uv run --frozen python scripts/direct.py patch --project ../my-film --shot notice --set palette=marine
+uv run --frozen python scripts/direct.py qa --project ../my-film --shot notice
+uv run --frozen python scripts/direct.py board --project ../my-film --shot notice --guides --labels
 ```
+
+Recompose after each new take. Drafts and final exports require a voiceover by default. For an explicitly unvoiced film, use `--allow-no-voice` on draft, render, mix and verify.
 
 For an editable copy of the bundled showcase demo, pass `--from tide` (or `--from starter`, `--from reply`, `--from downline`). Outputs land in `../my-film/build/` (`film.mp4`, Drive-ready 720p `< 8 MB` `compact.mp4`, matching `poster.jpg`, `film.srt`, and four stereo stems: `voice`, `air`, `fx`, `score`).
 
@@ -79,7 +79,7 @@ For stop motion in portrait, set `look.motion` to `"authored"` to honor the stor
 
 ### Plan an original long-form film
 
-Supply aligned captions and a 48 kHz voice recording, or a plain text script with `--seconds`:
+Supply aligned captions and a 48 kHz voice recording. Use plain text with `--seconds` for an estimated timing study only.
 
 ```sh
 uv run --frozen python scripts/direct.py plan ../wheel.srt --voice ../wheel.wav --out ../wheel --motif "one yellow spoke" --treatment science --score mischief --pace detail --variation 2

@@ -671,9 +671,9 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
     if key == 'workflow':
         text = (
             "# Studio 6 Workflow\n"
-            "1. Init: `direct.py new ../story --from signal` (or `plan script.srt --out ../story --motif X`)\n"
-            "2. Assets: `direct.py find <q>` (never read catalog.js); TTS -> `direct.py align raw.wav --project ../story --target 180 --script s.txt --update-mix`; #FFFFFF plates -> `direct.py isolate raw/ ../story/plates/` (`--frame` for 16:9 FG)\n"
-            "3. Author: compact `story.json` (80-150L) -> `direct.py compose --project ../story` (emits editable `film.py`+`mix.json`)\n"
+            "1. Ask for missing theme and accent colors together. Keep people black and white. `direct.py new ../story --from signal`\n"
+            "2. Voice first. One line per beat. `direct.py narrate ../story/script.txt --project ../story --target 60` or `direct.py align raw.wav --project ../story --target 60 --script s.txt --update-mix`. Listen.\n"
+            "3. Replace plates and story.json. `direct.py compose --project ../story` follows the read. Use cue (1-based) and cue_offset (seconds) to refine cuts.\n"
             "4. Gate 1 (<2s): `direct.py check --project ../story && direct.py qa --project ../story`\n"
             "5. Gate 2: `direct.py board --project ../story --labels` (surgical edits: `patch --project ../story --shot S1 --set ...` + `board --shot S1`)\n"
             "6. Deliver: `direct.py render --project ../story --stems --compact && direct.py verify --project ../story`"
@@ -748,7 +748,7 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
             "# v6 Declarative Cinema (`story.json` -> `film.py` + `mix.json`)\n"
             "Schema: `{\"schema\":\"red-thread/6\",\"title\":\"...\",\"palette\":\"fern\",\"look\":{...},\"audio\":{...},\"shots\":[...]}`\n"
             "Directed shot: `{\"id\":\"find\",\"dur\":2,\"hero\":\"eye\",\"focus\":[0.61,0.48],\"target\":\"tower\",\"aim\":[0.17,0.23]}`. Use 0..1 coordinates on cropped art. Optional place, beat (setup/clue/impact/reveal/return), colors (2..4), tr (dive/cut). Omit cam and bg. Directed subjects print black and white. For manual actors use [\"character\",\"face\",800,450,620].\n"
-            "Shot keys: `id, dur|frames, palette, bg, cam, time, layers[], split, pip, transition, audio[], grade, vfx, custom, plates[]`\n"
+            "Shot keys: `id, cue, cue_offset, dur|frames, palette, accents, bg, cam, time, layers[], split, pip, transition, audio[], grade, vfx, custom, plates[]`\n"
             "Shortcuts: palette slots (`ink/paper/signal/second/highlight/shadow`), depths (`sky/back/mid/hero/near/fore`), animated `[a,b]` or `[[q,v],...]`, escapes `\"custom\":\"fn\"` in `custom_shots.py`.\n"
             f"{sigs}\n"
             "CLI: `direct.py compose --project ../story` | `direct.py patch --project ../story --shot s1 --set palette=marine`"
@@ -758,7 +758,8 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
         psigs = '\n'.join(_api_lines('pipeline', ('score_prompt', 'prepare_score', 'split_score_events'), max_sig=46))
         text = (
             "# Audio, Alignment & Mix (`rt.align`, `rt.pipeline`, `rt.audio`)\n"
-            "Voice (1.0x, 48kHz 24-bit): `direct.py align raw.wav --project ../story --target 180 --script s.txt --pause 1.8 --update-mix`\n"
+            "Default: `direct.py narrate script.txt --project ../story --target 60`, then compose. One phrase per line.\n"
+            "Recorded voice (1.0x, 48kHz 24-bit): `direct.py align raw.wav --project ../story --target 180 --script s.txt --pause 1.8 --update-mix`\n"
             f"{sigs}\n{psigs}\n"
             "Event: `{\"file\":\"key\",\"at\":8.1,\"trim\":[0,1.2],\"sync\":0.23,\"db\":-16,\"pan\":-0.3,\"pan_to\":0.3,\"fx\":\"memory\",\"bus\":\"fx|air|score\"}`"
         )
@@ -797,7 +798,7 @@ def cheat(topic: str | None = None, *, as_json: bool = False) -> str | dict:
             "# `direct.py` CLI Reference\n"
             "- Discovery: `brief` | `cheat [topic]` | `find [q] [--kind K] [--max-sec S]` | `inspect --project P`\n"
             "- Authoring: `new DIR [--from signal|starter|tide|reply|downline|v6-diorama]` | `plan SRT/TXT --out DIR --motif M` | `compose --project P` | `patch --project P --shot S --set K=V`\n"
-            "- Media prep: `align WAV --project P --target S --script TXT --update-mix` | `isolate SRC DEST [--frame]`\n"
+            "- Media prep: `narrate SCRIPT --project P --target S` | `align WAV --project P --target S --script TXT --update-mix` | `isolate SRC DEST [--frame]`\n"
             "- QA & Preview: `check --project P` | `qa --project P [--shot S]` | `board --project P [--shot S] [--times T] [--width W] [--guides] [--labels]` | `draft --project P`\n"
             "- Delivery: `render --project P --stems --compact` | `mix --project P --stems` | `poster --project P` | `verify --project P` | `assemble ch* --out DIR`\n"
             "- Queue/Pkg: `enqueue/work/status/pause/resume/retry` | `remember KEY TEXT --why W` | `doctor` | `package --out PATH [--tier core|standard|full]`"
@@ -889,7 +890,9 @@ def inspect_project(folder: Path | str) -> dict:
             if (build_dir / name).is_file():
                 artifacts.append(name)
 
-    if not film_path.is_file() and spec_path.is_file():
+    if not audio['narration']:
+        nxt = 'Write script.txt, run narrate or align --update-mix, then compose for story.json projects'
+    elif not film_path.is_file() and spec_path.is_file():
         nxt = f'direct.py compose --project {proj}'
     elif missing_plates:
         nxt = f'add/isolate missing plates: {", ".join(missing_plates[:4])}'
@@ -943,7 +946,7 @@ def format_inspect(info: dict) -> str:
     return '\n'.join(lines)
 
 
-_EXCLUDE_DIRS = {'.git', '.venv', '.studio', 'build', '__pycache__', '.pytest_cache'}
+_EXCLUDE_DIRS = {'.git', '.local-media', '.venv', '.studio', 'build', '__pycache__', '.pytest_cache'}
 _EXCLUDE_SUFFIXES = {'.pyc', '.pyo'}
 
 

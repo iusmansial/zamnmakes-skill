@@ -60,7 +60,7 @@ class Tests(unittest.TestCase):
             cli('board','--project',folder)
             out=folder/'build'
             self.assertGreater((out/'board.jpg').stat().st_size,1024)
-            cli('draft','--project',folder,'--stems')
+            cli('draft','--allow-no-voice','--project',folder,'--stems')
             info=load(out/'draft.json')
             self.assertEqual(info['rebuilt'],2)
             self.assertTrue(check(out/'draft.mp4',120,640,False,True)['decoded'])
@@ -69,7 +69,7 @@ class Tests(unittest.TestCase):
             data=load(folder/'mix.json')
             data['events'][0]['db']-=12
             (folder/'mix.json').write_text(json.dumps(data))
-            cli('draft','--project',folder)
+            cli('draft','--allow-no-voice','--project',folder)
             after=load(out/'draft.json')
             self.assertEqual(after['rebuilt'],0)
             self.assertNotEqual(after['sha256'],info['sha256'])
