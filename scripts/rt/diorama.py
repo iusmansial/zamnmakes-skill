@@ -150,6 +150,9 @@ class DioramaCam:
             raw = self.dof * (z - hi) * 14.0
         else:
             return 0.0
+        from .grade import is_smooth
+        if is_smooth():
+            return min(20.0, raw)
         return round(min(20.0, raw) * 2.0) / 2.0
 
     @contextmanager

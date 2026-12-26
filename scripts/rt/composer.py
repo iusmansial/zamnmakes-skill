@@ -521,6 +521,12 @@ def _uses_modules(spec: dict, shots: list[dict]) -> dict[str, bool]:
 # 2. Schema Validation
 # ---------------------------------------------------------------------------
 
+def _motion_mode(spec: dict) -> str:
+    """Explicit motion wins. Only portrait stories default to continuous movement."""
+    default = 'smooth' if spec.get('aspect_ratio') == '9:16' else 'authored'
+    return (spec.get('look') or {}).get('motion', default)
+
+
 def validate_spec(spec: dict, project_dir: Path | None = None) -> dict:
     """Validate a declarative story.json spec before compilation or write."""
     errors: list[str] = []
@@ -533,6 +539,12 @@ def validate_spec(spec: dict, project_dir: Path | None = None) -> dict:
     if fps <= 0:
         errors.append(f'fps must be positive (got {fps})')
 
+    if spec.get('aspect_ratio', '16:9') not in ('16:9', '9:16'):
+        errors.append('aspect_ratio must be 16:9 or 9:16')
+    if spec.get('look') is not None and not isinstance(spec['look'], dict):
+        errors.append('look must be an object')
+    elif _motion_mode(spec) not in ('authored', 'smooth'):
+        errors.append('look.motion must be authored or smooth')
     default_pal = spec.get('palette', 'mesa')
     if default_pal not in PALETTES:
         errors.append(f'Unknown top-level palette {default_pal!r}; choose from {sorted(PALETTES)}')
@@ -1368,6 +1380,21 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
     default_pal = spec.get('palette', 'mesa')
     title = str(spec.get('title', 'UNTITLED'))
     shots = _expand_shots(spec)
+    smooth = _motion_mode(spec) == 'smooth'
+    if smooth:
+        # Work on normalized copies. Do not alter the author's story or action timing.
+        def continuous(node):
+            if isinstance(node, list):
+                for item in node:
+                    continuous(item)
+            elif isinstance(node, dict):
+                node.pop('stepped', None)
+                node.pop('boil', None)
+                for key in ('layers', 'panels', 'front', 'back', 'split', 'pip'):
+                    continuous(node.get(key))
+        for shot in shots:
+            (shot.get('time') or {}).pop('stepped_fps', None)
+            continuous(shot)
     mods = _uses_modules(spec, shots)
     custom_mod = spec.get('custom_module')
     has_custom = any(sh.get('custom') or any(isinstance(l, dict) and l.get('type') == 'custom' for l in (sh.get('layers') or [])) for sh in shots)
@@ -1427,7 +1454,7 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
         lines.append('from rt import type as ty')
     if mods['motion']:
         lines.append('from rt import motion')
-    if mods['grade']:
+    if mods['grade'] or smooth:
         lines.append('from rt import grade')
     if mods['vfx']:
         lines.append('from rt import vfx')
@@ -1455,6 +1482,9 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
             '    return pts[-1][1]',
         ])
 
+    if spec.get('aspect_ratio') == '9:16':
+        lines.append("ASPECT_RATIO = '9:16'")
+        lines.append(f"MOTION = {_motion_mode(spec)!r}")
     lines.extend(['', 'LOCAL_EDITS = True', 'SHOTS = ['])
     for info in timeline_meta:
         lines.append(f"    ({info['id']!r}, {info['start_f']}, {info['end_f']}, {info['plates']!r}),")
@@ -1548,6 +1578,7 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
         '',
         f'CAMERAS = {{{cam_entries}}}',
         '',
+        *(['@grade.smooth_draw'] if smooth else []),
         'def draw(d, _, shot, i):',
         '    t = (shot["start"] + i) / FPS',
         '    q = i / max(1, shot["frames"] - 1)',
@@ -1555,7 +1586,7 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
 
     look = spec.get('look') or {}
     gw = look.get('gate_weave')
-    if gw:
+    if gw and not smooth:
         if isinstance(gw, dict):
             gkw = ', '.join(f'{k}={v!r}' for k, v in gw.items())
             lines.append(f'    with grade.gate_weave(d, t, {gkw}):')
@@ -1591,7 +1622,7 @@ def compile_spec(spec: dict, project_dir: Path | None = None) -> tuple[str, dict
             fkw.append(f'halation_strength={float(look["halation"])!r}')
         if 'halftone' in look:
             fkw.append(f'halftone_alpha={float(look["halftone"])!r}')
-        if 'boil_fps' in look:
+        if 'boil_fps' in look and not smooth:
             fkw.append(f'boil_fps={float(look["boil_fps"])!r}')
         lines.append(f'    grade.printshop_finish(d, t, {", ".join(fkw)})')
     elif look.get('grain', True):

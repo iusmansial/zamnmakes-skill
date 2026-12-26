@@ -13,7 +13,7 @@ import soundfile as sf
 
 from .draw import clamp, color, ease, lerp
 from .diorama import DioramaCam
-from .grade import _blend, _hex_rgb, _scratch, ink_paint
+from .grade import _blend, _hex_rgb, _scratch, ink_paint, is_smooth
 from .press import INK, IVORY, RED
 from .printshop import rand
 
@@ -1224,7 +1224,9 @@ def rack_focus(cam: DioramaCam, z_from: float, z_to: float, q: float, *,
     """Return a new `DioramaCam` with smoothly animated, cache-friendly quantized `focus_z`."""
     u = ease(q) if easing else clamp(q)
     raw_z = lerp(float(z_from), float(z_to), u)
-    fz = round(raw_z / quantize) * quantize if quantize and quantize > 0 else raw_z
+    fz = raw_z
+    if quantize and quantize > 0 and not is_smooth():
+        fz = round(raw_z / quantize) * quantize
     eff_dof = cam.dof if dof is None else max(0.0, float(dof))
     return DioramaCam(
         x=cam.x, y=cam.y, push=cam.push, roll=cam.roll,

@@ -7,6 +7,14 @@ from .draw import Stage
 from .reel import render_reel
 from . import press
 
+def portrait(mod):
+    return getattr(mod, 'ASPECT_RATIO', '16:9') == '9:16'
+
+
+def frame_height(mod, width):
+    return width * 16 // 9 if portrait(mod) else width * 9 // 16
+
+
 def episode(folder):
     spec=importlib.util.spec_from_file_location('episode',folder/'film.py')
     mod=importlib.util.module_from_spec(spec)
@@ -16,6 +24,11 @@ def episode(folder):
     # A quick edit can keep both the file size and the bytecode timestamp.
     linecache.clearcache()
     exec(compile((folder/'film.py').read_bytes(),mod.__file__,'exec'),mod.__dict__)
+    # A hand-written vertical film has no compiled motion policy. Apply the
+    # same default to its draw callback for boards, QA, previews and exports.
+    if portrait(mod) and getattr(mod, 'MOTION', 'smooth') == 'smooth':
+        from .grade import smooth_draw
+        mod.draw = smooth_draw(mod.draw)
     return mod
 
 def timeline(m):
@@ -49,9 +62,10 @@ def board(m,path,w=544,*,cols=None,guides=False,labels=False,shots_filter=None,t
     cols=int(cols) if cols else (len(moments) if len(moments)<3 else (4 if len(moments)>18 else 3))
     rows=(len(moments)+cols-1)//cols
     w=int(w)
-    sheet=Stage(w*cols,w*9//16*rows)
+    h=frame_height(m,w)
+    sheet=Stage(w*cols,h*rows)
     sheet.pix[:]=[18,18,18,255]
-    d=Stage(w,w*9//16)
+    d=Stage(w,h)
     if guides:from .diorama import draw_safe_guides
     for j,t in enumerate(moments):
         n=round(float(t)*FPS)
@@ -61,8 +75,9 @@ def board(m,path,w=544,*,cols=None,guides=False,labels=False,shots_filter=None,t
         m.draw(d,None,s,n-s['start'])
         if guides:draw_safe_guides(d)
         if labels:
-            d.rect(14,14,340,42,'0B0B0F',r=4,a=.72)
-            d.text(f'{j+1:02d} · {s["kind"]} · {n/FPS:.2f}s',26,35,20,'F5F1E9',700,align='left',limit=316)
+            span=690 if portrait(m) else 340
+            d.rect(14,14,span,42,'0B0B0F',r=4,a=.72)
+            d.text(f'{j+1:02d} · {s["kind"]} · {n/FPS:.2f}s',26,35,20,'F5F1E9',700,align='left',limit=span-24)
         x=j%cols*d.w;y=j//cols*d.h
         sheet.pix[y:y+d.h,x:x+d.w]=d.pix
     sheet.surface.makeImageSnapshot().save(str(path),sk.kJPEG,94)
@@ -93,6 +108,7 @@ def render(m,folder,dest,w,reuse_only=False):
             p=ROOT/'scripts/rt'/(mod_name+'.py')
             if p.is_file():shared.append(p)
     shared.extend(folder/x for x in getattr(m,'SHARED_INPUTS',[]))
+    shared.extend(folder/x for x in getattr(getattr(m,'_custom',None),'SHARED_INPUTS',[]))
     t=time.monotonic()
-    rendered=render_reel(dest,shots,m.draw,lambda w,h:None,width=w,height=w*9//16,shared=shared,inputs=inputs,reuse_only=reuse_only)
+    rendered=render_reel(dest,shots,m.draw,lambda w,h:None,width=w,height=frame_height(m,w),shared=shared,inputs=inputs,reuse_only=reuse_only)
     return dict(picture_seconds=round(time.monotonic()-t,2),rebuilt=rendered,shots=len(shots),frames=sum(s['frames'] for s in shots))

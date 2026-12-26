@@ -18,6 +18,7 @@ from .core import FPS, RATE
 from .diorama import DioramaCam
 from .draw import clamp, color, ease, lerp
 from .press import INK, IVORY, RED
+from .grade import is_smooth
 
 
 SAMPLE = sk.SamplingOptions(sk.FilterMode.kLinear)
@@ -195,12 +196,16 @@ def stepped(q: float, steps: int = 12) -> float:
         return 0.0
     if x >= 1.0:
         return 1.0
+    if is_smooth():
+        return x
     n = max(1, int(steps))
     return floor(x * n) / n
 
 
 def quantize_time(t: float, *, fps: float = 12.0, origin: float = 0.0) -> float:
     """Quantize continuous time onto an 'on-twos' (12/15 fps) stop-motion cadence."""
+    if is_smooth():
+        return float(t)
     f = max(0.5, float(fps))
     return float(origin) + floor((float(t) - float(origin)) * f + 1e-9) / f
 
@@ -645,7 +650,7 @@ class CameraRig:
                     if ax in ('xy', 'roll'):
                         roll += imp['roll_amp'] * env * sin(w * 0.87 + sd * 5.3)
 
-        if self.focus_quantize > 0.0:
+        if self.focus_quantize > 0.0 and not is_smooth():
             focus_z = round(focus_z / self.focus_quantize) * self.focus_quantize
 
         return DioramaCam(

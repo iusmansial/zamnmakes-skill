@@ -572,10 +572,10 @@ def validate_project(folder):
 
 
 # ---------------------------------------------------------------------------
-# 4. Dual Delivery Export (Drive-Ready 720p < 8 MB + 16:9 Poster Thumbnail)
+# 4. Dual Delivery Export (Drive-Ready 720p < 8 MB + Matching Poster Thumbnail)
 # ---------------------------------------------------------------------------
 
-def export_compact(master_mp4, dest=None, *, max_mb=8.0, width=1280, height=720):
+def export_compact(master_mp4, dest=None, *, max_mb=8.0, width=None, height=None):
     """Export a crisp 720p H.264 MP4 strictly under max_mb (default 8 MB) with +faststart."""
     src = Path(master_mp4).resolve()
     out = Path(dest).resolve() if dest else src.with_name('compact.mp4')
@@ -590,6 +590,11 @@ def export_compact(master_mp4, dest=None, *, max_mb=8.0, width=1280, height=720)
             raise ValueError('Master video has zero frames')
         duration = frames / FPS
         has_subs = bool(f.streams.subtitles)
+        if width is None and height is None:
+            width, height = (720, 1280) if v.height > v.width else (1280, 720)
+        else:
+            width = 1280 if width is None else width
+            height = 720 if height is None else height
 
     limit_bytes = int(float(max_mb) * 1024 * 1024)
     target_bytes = int(limit_bytes * 0.94)
@@ -653,14 +658,16 @@ def export_compact(master_mp4, dest=None, *, max_mb=8.0, width=1280, height=720)
 
 
 def export_poster(m, dest, *, time_s=None, title=None, subtitle=None,
-                  accent='ED3222', ink='F5F1E9', width=1920):
-    """Render a bespoke 16:9 poster thumbnail from a hero moment with optional Swiss title badge."""
-    from .picture import timeline
+                  accent='ED3222', ink='F5F1E9', width=None):
+    """Render a poster in the film's aspect ratio from a hero moment with optional Swiss title badge."""
+    from .picture import timeline, frame_height, portrait
+    if width is None:
+        width = 1080 if portrait(m) else 1920
     dest = Path(dest).resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)
     shots = timeline(m)
     total_frames = sum(s['frames'] for s in shots)
-    d = Stage(width, width * 9 // 16)
+    d = Stage(width, frame_height(m, width))
 
     if time_s is not None:
         pick_t = float(time_s)
@@ -670,7 +677,7 @@ def export_poster(m, dest, *, time_s=None, title=None, subtitle=None,
         # Auto-pick the highest visual contrast interior hero moment from MOMENTS.
         candidates = list(getattr(m, 'MOMENTS', [])) or [round((total_frames * 0.35) / FPS, 3)]
         inner = candidates[1:-1] if len(candidates) >= 4 else candidates
-        probe = Stage(320, 180)
+        probe = Stage(180, 320) if portrait(m) else Stage(320, 180)
         best_score = -1.0
         pick_t = inner[0]
         for mt in inner:

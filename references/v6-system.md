@@ -90,3 +90,20 @@ uv run --frozen python scripts/direct.py package --out /tmp/red-thread-standard 
 # Full tier (~225 MB): complete checkout bundle including demo films & motion strips
 uv run --frozen python scripts/direct.py package --out /tmp/red-thread-full.tar.gz --tier full
 ```
+
+## Motion and vertical delivery
+
+Choose the aspect ratio at the top level of `story.json` and run `direct.py compose` again after changes.
+
+| Aspect ratio | Default motion | Draft | Master and poster | Compact |
+| --- | --- | --- | --- | --- |
+| `"9:16"` | `smooth` | 360 × 640 | 1080 × 1920 | 720 × 1280 |
+| `"16:9"` or omitted | `authored` | 640 × 360 | 1920 × 1080 | 1280 × 720 |
+
+The optional `look.motion` field overrides either default. Use `"authored"` for intentional stop motion, or `"smooth"` for continuous camera and actor timing. Smooth mode bypasses shot and layer time steps, cutout boil, paper flipping, gate weave and focus steps. It retains the ink, grain, easing and edit timing. To disable a single registration effect in authored mode, use `paper_boil(..., fps=0)`.
+
+In custom shots use the same continuous progress for the camera and moving paper actors. Use the provided floating-point `q`. Manually rounding progress or adding random offsets in the shot can still cause jitter. A hand-written `film.py` can declare `ASPECT_RATIO = '9:16'` for the portrait default or also declare `MOTION = 'authored'` to keep its own timing.
+
+The renderer preserves the legacy 1600 by 900 drawing space for transitions. For a portrait custom shot, call `d.c.save()`, then `d.c.scale(1600/900,900/1600)`, draw in 900 by 1600 logical coordinates with a camera center of (450,800) and finish with `d.c.restore()` in a finally block. Recompose the layout for the taller frame. The aspect setting does not rearrange a landscape composition.
+
+For temporal QA follow one recognizable feature across successive encoded frames. If the feature repeatedly reverses direction between cuts, check for stepped actor time or a registration transform competing with the continuous camera. Start, middle and end stills cannot detect this kind of jitter.

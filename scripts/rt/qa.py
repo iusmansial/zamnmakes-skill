@@ -14,7 +14,7 @@ from .core import ASSETS, FPS, ROOT, load
 from .diorama import SAFE_FRAME
 from .draw import Stage
 from .isolate import _clean_corner_watermark
-from .picture import episode
+from .picture import episode, frame_height
 from .pipeline import union_transition_deps, validate_project
 
 _FG_PATTERNS = ('fg_*', 'fg-*', '*frame*', '*gate*', '*doorway*', '*window*')
@@ -253,7 +253,7 @@ def audit_frames(
     allow = set(shot_filter) if shot_filter else None
     target_shots = [s for s in shots if allow is None or s['kind'] in allow]
 
-    stage = Stage(width, width * 9 // 16)
+    stage = Stage(width, frame_height(mod, width))
     issues: list[dict] = []
     passed = 0
     sampled = 0

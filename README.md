@@ -65,7 +65,13 @@ uv run --frozen python scripts/direct.py qa --project ../my-film --shot Opening
 uv run --frozen python scripts/direct.py board --project ../my-film --shot Opening --guides --labels
 ```
 
-For an editable copy of the bundled showcase demo, pass `--from tide` (or `--from starter`, `--from reply`, `--from downline`). Outputs land in `../my-film/build/` (`film.mp4`, Drive-ready 720p `< 8 MB` `compact.mp4`, 16:9 `poster.jpg`, `film.srt`, and four stereo stems: `voice`, `air`, `fx`, `score`).
+For an editable copy of the bundled showcase demo, pass `--from tide` (or `--from starter`, `--from reply`, `--from downline`). Outputs land in `../my-film/build/` (`film.mp4`, Drive-ready 720p `< 8 MB` `compact.mp4`, matching `poster.jpg`, `film.srt`, and four stereo stems: `voice`, `air`, `fx`, `score`).
+
+### Portrait and landscape motion
+
+Set `"aspect_ratio": "9:16"` at the top level of `story.json` and run `direct.py compose` for a 1080 × 1920 portrait master. The camera and cutouts move continuously at 30 fps by default. Landscape stories keep their original timing when the aspect ratio is omitted or set to `"16:9"`.
+
+For stop motion in portrait, set `look.motion` to `"authored"` to honor the story’s step and paper-boil settings. To opt into smooth landscape motion, use `"smooth"`. Recompose after changing these fields. See [staging a vertical shot](references/v6-system.md#motion-and-vertical-delivery) for custom layouts.
 
 ### Plan an original long-form film
 

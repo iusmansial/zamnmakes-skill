@@ -10,6 +10,7 @@ from .draw import ease,clamp,paint,color,grad
 
 INK,RED,IVORY=STYLE['palette']
 SAMPLE=sk.SamplingOptions(sk.FilterMode.kLinear)
+TRILINEAR=sk.SamplingOptions(sk.FilterMode.kLinear, sk.MipmapMode.kLinear)
 
 def ramp(t,a,b):
     return ease((t-a)/(b-a))
@@ -25,7 +26,7 @@ def camera(d,x=800,y=450,z=1,roll=0,dx=0,dy=0):
         yield
 
 @lru_cache(96)
-def plate(file,width,blur=0,shadow=0,tint=None):
+def plate(file,width,blur=0,shadow=0,tint=None,*,mipmaps=False):
     # Precompose soft shadows, dye and lens blur once. Animate the cached premultiplied plate.
     src=Path(file)
     if not src.suffix:src=ASSETS/'plates'/(str(file)+'.png')
@@ -46,19 +47,22 @@ def plate(file,width,blur=0,shadow=0,tint=None):
                         sk.SamplingOptions(sk.CubicResampler.Mitchell()),brush)
     if shadow:draw(shadow*.62,shadow,shadow*.61,INK,.45)
     draw(0,0,blur,tint)
-    return surface.makeImageSnapshot(),w,h,margin
+    image=surface.makeImageSnapshot()
+    return (image.withDefaultMipmaps() if mipmaps else image),w,h,margin
 
 def cut(d,file,x,y,width,*,pin=(.5,.5),angle=0,alpha=1,blur=0,shadow=0,tint=None,nominal=None):
     if alpha<=0 or width<=0:return
     if getattr(d,'plates',None) is not None and file not in d.plates:
         raise ValueError(f'List {file!r} in this shot’s art dependencies in SHOTS.')
-    scale=d.w/1600
+    scale=d.w/(900 if d.h>d.w else 1600)
     w0=round((nominal or width)*scale)
-    im,w,h,pad=plate(file,max(2,w0),round(blur*scale,1),round(shadow*scale,1),tint)
+    from .grade import is_smooth
+    filtered=is_smooth() and blur<0.1
+    im,w,h,pad=plate(file,max(2,w0),round(blur*scale,1),round(shadow*scale,1),tint,mipmaps=filtered)
     with d.group(x,y,width/w,angle):
         p=sk.Paint(AntiAlias=True)
         p.setAlphaf(clamp(alpha))
-        d.c.drawImage(im,-w*pin[0]-pad,-h*pin[1]-pad,SAMPLE,p)
+        d.c.drawImage(im,-w*pin[0]-pad,-h*pin[1]-pad,TRILINEAR if filtered else SAMPLE,p)
 
 @lru_cache(3)
 def grain(w,h,seed=24):

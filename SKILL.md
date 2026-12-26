@@ -11,6 +11,8 @@ Run commands from this skill dir via `uv run --frozen python scripts/direct.py <
 ## Visual Identity (Non-Negotiable)
 Preserve **02** photographic halftone paper-cutouts + **04** Swiss risograph screen-print geometry, tactile paper stock (`grade.printshop_finish` / `press.finish`), and story-specific 6-ink palettes (`rt.printshop.palette`) staged across 3–5 3D shadowbox planes (`z=0.25` sky to `z=1.45` open-center foreground frames).
 
+Set `"aspect_ratio": "9:16"` in `story.json` for portrait and animate camera and cutouts continuously at 30 fps. Portrait defaults to smooth motion. Landscape (16:9) keeps authored timing by default. Use `look.motion` to override with `"smooth"` or `"authored"`. See [portrait staging](references/v6-system.md#motion-and-vertical-delivery).
+
 ## Golden Workflow
 | Stage | Command | Outcome |
 | --- | --- | --- |

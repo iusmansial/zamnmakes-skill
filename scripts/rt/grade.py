@@ -3,6 +3,7 @@
 and film gate weave. Pure Skia + NumPy on a logical 1600 x 900 stage.
 """
 from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 from inspect import signature
 from math import cos, floor, pi, radians, sin
@@ -176,7 +177,7 @@ def ink_cut(d, file, x: float, y: float, width: float, *, pin=(0.5, 0.5), angle:
         return
     if getattr(d, 'plates', None) is not None and file not in d.plates:
         raise ValueError(f'List {file!r} in this shot’s art dependencies in SHOTS.')
-    scale = d.w / 1600.0
+    scale = d.w / (900.0 if d.h > d.w else 1600.0)
     w0 = max(2, round((nominal or width) * scale))
     im, w, h, pad = plate(file, w0, round(blur * scale, 1), round(shadow * scale, 1), tint)
     mdx, mdy = misreg
@@ -897,6 +898,32 @@ def deckle_frame(d, *, margin: float = 24.0, roughness: float = 4.5, col: str = 
 # 6. Stop-Motion "On Twos", Directional Raking/Rim Light & Gate Weave
 # ---------------------------------------------------------------------------
 
+_smooth = ContextVar("smooth_motion", default=False)
+
+
+def is_smooth():
+    return _smooth.get()
+
+
+@contextmanager
+def smooth_motion():
+    """Keep shot transforms continuous, including nested custom shots and transitions."""
+    token = _smooth.set(True)
+    try:
+        yield
+    finally:
+        _smooth.reset(token)
+
+
+def smooth_draw(draw):
+    """Wrap a film callback once, whether invoked directly or via the CLI."""
+    if getattr(draw, '_rt_smooth', False):
+        return draw
+    wrapped = smooth_motion()(draw)
+    wrapped._rt_smooth = True
+    return wrapped
+
+
 def stepped_frame(t: float, fps: float = 12.0) -> int:
     """Return deterministic integer stop-motion step index at `fps` (e.g. 12 or 15 fps on-twos)."""
     if fps <= 0:
@@ -906,7 +933,7 @@ def stepped_frame(t: float, fps: float = 12.0) -> int:
 
 def stepped_t(t: float, fps: float = 12.0, *, phase: float = 0.0) -> float:
     """Quantize continuous time `t` onto a stop-motion grid (`fps=12` or `15` inside a 30 fps render)."""
-    if fps <= 0:
+    if fps <= 0 or _smooth.get():
         return float(t)
     step = 1.0 / float(fps)
     idx = floor((float(t) - float(phase)) * float(fps) + 1e-6)
@@ -916,7 +943,7 @@ def stepped_t(t: float, fps: float = 12.0, *, phase: float = 0.0) -> float:
 def stepped_q(q: float, frames: int, *, fps: float = 12.0, source_fps: int = FPS) -> float:
     """Quantize normalized shot progress `q` in [0, 1] to `fps` while preserving exact 0.0 and 1.0 endpoints."""
     q = clamp(q)
-    if q <= 0.0 or q >= 1.0 or fps <= 0 or frames <= 1:
+    if q <= 0.0 or q >= 1.0 or fps <= 0 or frames <= 1 or _smooth.get():
         return q
     duration = max(1, int(frames) - 1) / float(source_fps)
     n_steps = max(1, int(round(duration * float(fps))))
@@ -928,6 +955,11 @@ def paper_boil(d, t: float, *, fps: float = 12.0, pos_px: float = 1.1,
                angle_deg: float = 0.25, scale_var: float = 0.004,
                pivot: tuple[float, float] = (800.0, 450.0), seed: int = 1):
     """Apply subtle stop-motion cutout registration jitter ('on twos' paper boil) inside smooth camera dollies."""
+    if fps <= 0 or _smooth.get():
+        # stepped_frame(t, 0) returns the output frame index. Using it as
+        # the random seed would actually increase jitter when disabling boil.
+        yield stepped_frame(t, 0)
+        return
     idx = stepped_frame(t, fps)
     k = idx * 17 + int(seed) * 53
     dx = (rand(k) * 2.0 - 1.0) * float(pos_px)
@@ -1028,7 +1060,7 @@ def rim_light_cut(d, file, x: float, y: float, width: float, *, angle: float = -
     src = Path(file)
     if not src.suffix:
         src = press.ASSETS / 'plates' / (str(file) + '.png')
-    scale = d.w / 1600.0
+    scale = d.w / (900.0 if d.h > d.w else 1600.0)
     w0 = max(2, round((nominal or width) * scale))
     angle_q = round((float(angle) - float(cut_angle)) / 5.0) * 5.0
     rim_px_q = max(0.8, round(float(rim_px) * scale * 2.0) / 2.0)
@@ -1045,6 +1077,9 @@ def rim_light_cut(d, file, x: float, y: float, width: float, *, angle: float = -
 def gate_weave(d, t: float, *, amp_x: float = 0.75, amp_y: float = 0.55,
                roll_deg: float = 0.04, flicker: float = 0.0, fps: float = 24.0, seed: int = 11):
     """Apply subtle 16/35mm mechanical film gate weave (with automatic edge overscan) & optional flicker."""
+    if _smooth.get():
+        yield (0.0, 0.0, 0.0)
+        return
     idx = stepped_frame(t, fps) if fps > 0 else t * FPS
     # Combine gentle low-frequency mechanical sway with subtle per-gate step micro-drift.
     h1 = rand(int(floor(idx)) * 13 + int(seed) * 41) * 2.0 - 1.0
@@ -1100,7 +1135,7 @@ def printshop_finish(d, t: float = 0.0, *, preset: str | dict | None = None,
     if halftone_alpha > 0.001:
         halftone_screen(d, style=halftone_style, alpha=halftone_alpha,
                         shadow_only=halftone_shadow_only)
-    boil_idx = stepped_frame(t, boil_fps) if boil_fps and boil_fps > 0 else None
+    boil_idx = stepped_frame(t, boil_fps) if boil_fps and boil_fps > 0 and not _smooth.get() else None
     paper_stock(d, stock=stock, strength=grain, vignette=vignette,
                 warmth=warmth, seed=seed, boil_frame=boil_idx)
 

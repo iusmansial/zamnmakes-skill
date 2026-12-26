@@ -180,7 +180,7 @@ def main():
         (out/'direction.json').write_text(json.dumps(context(),indent=2,ensure_ascii=False),encoding='utf8')
         print(out)
         return
-    from rt.picture import episode,board,timeline,render
+    from rt.picture import episode,board,timeline,render,portrait,frame_height
     from rt.delivery import deliver,check
     folder=args.project.resolve()
     out=(args.out or (ROOT/'build' if folder==ASSETS else folder/'build')).resolve()
@@ -190,22 +190,24 @@ def main():
         times=[float(v.strip()) for v in args.times.split(',') if v.strip()] if args.times else None
         board(m,out/'board.jpg',w=args.width,cols=args.cols,guides=args.guides,labels=args.labels,shots_filter=args.shot,times=times)
         return
-    w=640 if args.op=='draft' else 1920
+    draft=args.op=='draft'
+    w=(360 if draft else 1080) if portrait(m) else (640 if draft else 1920)
+    h=frame_height(m,w)
     # Keep draft buses away from a verified master. Retain the same review file path.
-    isolated=w==640 and (out/'film.mp4').exists()
+    isolated=draft and (out/'film.mp4').exists()
     location=out/'draft-bus' if isolated else out
     location.mkdir(exist_ok=True)
-    path=location/('preview.mp4' if w==640 else 'picture.mp4')
-    movie=location/('draft.mp4' if w==640 else 'film.mp4')
+    path=location/('preview.mp4' if draft else 'picture.mp4')
+    movie=location/('draft.mp4' if draft else 'film.mp4')
     n=sum(s['frames'] for s in timeline(m))
     report={}
     if args.op=='verify':
-        report=check(movie,n,w,(folder/'voice/captions.srt').exists(),True)
+        report=check(movie,n,w,(folder/'voice/captions.srt').exists(),True,height=h)
     else:
         if args.op=='mix' and not path.exists():raise SystemExit('Render picture first.')
         report=render(m,folder,path,w,reuse_only=(args.op=='mix'))
         from rt.receipts import reuse
-        report.update(reuse(folder,path,movie,args.stems,lambda:deliver(folder,path,movie,n,w,args.stems)))
+        report.update(reuse(folder,path,movie,args.stems,lambda:deliver(folder,path,movie,n,w,args.stems,height=h)))
     if isolated:
         # A hard link is safe because delivery publishes through atomic replacement.
         from tempfile import TemporaryDirectory
